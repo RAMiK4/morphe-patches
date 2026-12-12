@@ -130,6 +130,20 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
+### 2026-12-12: Ambient renkler: ana sayfa üst çubuğu koyu, Shorts durum çubuğu (test bekliyor)
+
+- **Dal `claude/upbeat-clarke-vou78i`** (upstream `dev` `e5c159037` üzerinde, tek commit). Test: yt-morphe `release.yml`,
+  `morphe=RAMiK4/morphe-patches@claude/upbeat-clarke-vou78i`, publish kapalı (run 49030735196).
+- **Shorts (kullanıcı bildirimi, YouTube 21.35.448):** durum çubuğu üst çubukla kaynaşmıyor. Neden: eski hedeflerde video
+  üst çubuğun altında başlıyor; üst çubuk (`BarLight`) parıltıyı videonun üstünden yukarı soldururken `StatusBarLight`
+  degradeyi durum çubuğunun altından baştan başlatıyordu (sınırda daha parlak). Düzeltme: durum çubuğu degradesi
+  `max(inset, pictureTop)`'tan başlıyor (`pictureTop`/`pictureBottom` yardımcıları `drawBars` ile ortak); video kayınca
+  durum çubuğu yeniden çiziliyor. Yeni hedeflerde (video durum çubuğunda başlıyor) davranış aynı.
+- **Ana sayfa (kullanıcı, 2.6.0-dev.11):** aşağı kaydırıp dönünce bazen logolu üst çubuk satırı tema rengine dönüyor
+  (durum çubuğu ve çipler parlıyor). Koddan nedeni bulunamadı; geçici `TopBarProbe` (debug açıkken üst çubukla kesişen
+  görünümlerin arka plan/ön plan/drawable alanlarını ve `shownPage`, `hasTransparentTopBar`, `shownLight` durumunu,
+  değişince loglar) eklendi. Kullanıcıdan hata anında debug logu bekleniyor. PR'dan önce probe çıkarılır.
+
 ### 2026-12-10: Cam küçük resim rozetleri (PR hazır, kullanıcı açacak)
 
 - **İstek:** akış küçük resimlerindeki süre rozeti, izlenme (Feed view count), beğeni (RYD) ve Daha sonra izle/sıra düğmeleri
