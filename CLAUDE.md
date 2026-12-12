@@ -133,7 +133,7 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
 ### 2026-12-12: Ambient renkler: ana sayfa üst çubuğu koyu, Shorts durum çubuğu (test bekliyor)
 
 - **Dal `claude/upbeat-clarke-vou78i`** (upstream `dev` `e5c159037` üzerinde, tek commit). Test: yt-morphe `release.yml`,
-  `morphe=RAMiK4/morphe-patches@claude/upbeat-clarke-vou78i`, publish kapalı (run 49030735196).
+  `morphe=RAMiK4/morphe-patches@claude/upbeat-clarke-vou78i`, publish kapalı (run 49031183445, artifact `test-build`).
 - **Shorts (kullanıcı bildirimi, YouTube 21.35.448):** durum çubuğu üst çubukla kaynaşmıyor. Neden: eski hedeflerde video
   üst çubuğun altında başlıyor; üst çubuk (`BarLight`) parıltıyı videonun üstünden yukarı soldururken `StatusBarLight`
   degradeyi durum çubuğunun altından baştan başlatıyordu (sınırda daha parlak). Düzeltme: durum çubuğu degradesi
