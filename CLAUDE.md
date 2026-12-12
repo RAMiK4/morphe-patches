@@ -130,7 +130,7 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-12: Ambient renkler: ana sayfa üst çubuğu koyu, Shorts durum çubuğu (Shorts PR hazır, kullanıcı açacak)
+### 2026-12-12: Ambient renkler: ana sayfa üst çubuğu koyu, Shorts durum çubuğu (Shorts PR 6338 birleşti, ana sayfa bandı açık)
 
 - **Dal `claude/upbeat-clarke-vou78i`** (upstream `dev` `e5c159037` üzerinde, tek commit). Test: yt-morphe `release.yml`,
   `morphe=RAMiK4/morphe-patches@claude/upbeat-clarke-vou78i`, publish kapalı (run 49031183445, artifact `test-build`).
@@ -145,8 +145,8 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   değişince loglar) eklendi. İlk logda (35 kayıt) bant oluşmadı: her şey sarılı, `toolbarUnlit=false`. Bant tekrar çıkınca
   probe'lu derlemeyle log bekleniyor.
 - **PR dalı `fix/shorts-ambient-status-bar`** (`6bb20ba1e`, yalnız Shorts düzeltmesi, probe yok, upstream `dev` `7918e67b5`).
-  Kullanıcı test etti (kendi sürümünde sorun yok), PR'ı kendisi açacak; 21.35 kullanıcısı `.mpp` ile (run 49040453096) PR
-  altında test edecek. Ana sayfa bandı ayrı PR olur.
+  **Upstream PR 6338** açılır açılmaz birleşti (`579e3cb57`, değişiklik aynen). 21.35 kullanıcısının onayı gelmedi.
+  Ana sayfa bandı açık: nedeni bulunursa ayrı PR; probe yalnız `claude/upbeat-clarke-vou78i` test dalında.
 
 ### 2026-12-10: Cam küçük resim rozetleri (PR hazır, kullanıcı açacak)
 
