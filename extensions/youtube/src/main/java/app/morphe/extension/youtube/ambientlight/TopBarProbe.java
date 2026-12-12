@@ -14,7 +14,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
 import app.morphe.extension.shared.Logger;
-import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.youtube.shared.NavigationBar;
 
 /**
@@ -30,7 +29,6 @@ final class TopBarProbe {
     }
 
     static void check(View root, String state) {
-        if (!BaseSettings.DEBUG.get()) return;
         final long now = SystemClock.uptimeMillis();
         if (now - lastTime < INTERVAL_MS) return;
         lastTime = now;
