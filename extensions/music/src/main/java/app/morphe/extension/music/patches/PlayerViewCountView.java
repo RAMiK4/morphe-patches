@@ -38,16 +38,21 @@ import app.morphe.extension.shared.ui.ViewDirection;
 /**
  * Added to the player layout beside the action bar ({@code @id/video_action_bar}), and never shown itself.
  * <p>
- * The action bar is a Litho list, so the view count cannot be one of its items. The action bar is
- * given padding at its start instead, and the count is drawn there in its overlay, as a capsule with
- * the height of the buttons, where the like button starts without the padding.
+ * The action bar is a Litho list, so the view count cannot be one of its items. The list is given
+ * padding at its start instead, and the count is drawn there in its overlay, as a capsule with the
+ * height of the buttons, where the like button starts without the padding. The list draws its items
+ * over its padding, and the capsule moves with its scroll position, so it scrolls with the buttons.
  */
 public final class PlayerViewCountView extends View implements ViewTreeObserver.OnGlobalLayoutListener {
 
     private static final int ACTION_BAR_ID = ResourceUtils.getIdentifier(ResourceType.ID, "video_action_bar");
 
     @Nullable
+    private ViewGroup actionBar;
+    @Nullable
     private CountDrawable countDrawable;
+    @Nullable
+    private String count;
 
     public PlayerViewCountView(Context context) {
         super(context);
@@ -65,13 +70,11 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         }
         try {
             if (!(getParent() instanceof View parent)
-                    || !(parent.findViewById(ACTION_BAR_ID) instanceof ViewGroup actionBar)) {
+                    || !(parent.findViewById(ACTION_BAR_ID) instanceof ViewGroup bar)) {
                 Logger.printDebug(() -> "Action bar not found");
                 return;
             }
-            CountDrawable drawable = new CountDrawable(actionBar);
-            actionBar.getOverlay().add(drawable);
-            countDrawable = drawable;
+            actionBar = bar;
             getViewTreeObserver().addOnGlobalLayoutListener(this);
             PlayerViewCountPatch.addView(this);
         } catch (Exception ex) {
@@ -82,14 +85,11 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
     @Override
     protected void onDetachedFromWindow() {
         try {
-            CountDrawable drawable = countDrawable;
-            if (drawable != null) {
-                countDrawable = null;
+            if (actionBar != null) {
+                actionBar = null;
                 getViewTreeObserver().removeOnGlobalLayoutListener(this);
                 PlayerViewCountPatch.removeView(this);
-                drawable.setText(null);
-                drawable.layout();
-                drawable.actionBar.getOverlay().remove(drawable);
+                removeDrawable();
             }
         } catch (Exception ex) {
             Logger.printException(() -> "onDetachedFromWindow failure", ex);
@@ -100,23 +100,54 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
     @Override
     public void onGlobalLayout() {
         try {
-            CountDrawable drawable = countDrawable;
-            if (drawable != null) {
-                drawable.layout();
-            }
+            update();
         } catch (Exception ex) {
             Logger.printException(() -> "onGlobalLayout failure", ex);
         }
     }
 
     /**
-     * @param count Formatted view count, or null to show none.
+     * @param formattedCount Formatted view count, or null to show none.
      */
-    void setCount(@Nullable String count) {
+    void setCount(@Nullable String formattedCount) {
+        count = formattedCount;
+        update();
+    }
+
+    /**
+     * Follows the list of the action bar, which Litho can replace.
+     */
+    private void update() {
+        ViewGroup bar = actionBar;
+        if (bar == null) {
+            return;
+        }
+        ViewGroup itemsHost = PlayerActionBar.findItemsHost(bar);
+        RecyclerView list = itemsHost instanceof RecyclerView recyclerView ? recyclerView : null;
+        CountDrawable drawable = countDrawable;
+        if (drawable != null && drawable.list != list) {
+            removeDrawable();
+            drawable = null;
+        }
+        if (list == null) {
+            return;
+        }
+        if (drawable == null) {
+            drawable = new CountDrawable(list);
+            list.getOverlay().add(drawable);
+            countDrawable = drawable;
+        }
+        drawable.setText(count);
+        drawable.layout();
+    }
+
+    private void removeDrawable() {
         CountDrawable drawable = countDrawable;
         if (drawable != null) {
-            drawable.setText(count);
+            countDrawable = null;
+            drawable.setText(null);
             drawable.layout();
+            drawable.list.getOverlay().remove(drawable);
         }
     }
 
@@ -125,7 +156,12 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         private static final float TEXT_SIZE_SP = 14;
         private static final Typeface TYPEFACE = Typeface.create("sans-serif-medium", Typeface.NORMAL);
         private static final int HORIZONTAL_PADDING = Dim.dp12;
-        private static final int ICON_SIZE = Dim.dp(10);
+        /**
+         * The play icon of the view count on thumbnails, an outlined triangle with round corners.
+         */
+        private static final float ICON_SIZE_OF_TEXT = 0.72f;
+        private static final float ICON_WIDTH_OF_HEIGHT = 0.88f;
+        private static final float ICON_STROKE_DP = 1.6f;
         private static final int ICON_GAP = Dim.dp6;
         /**
          * Gap between the count and the like button, about as wide as between the buttons.
@@ -133,9 +169,11 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         private static final int BUTTON_GAP = Dim.dp8;
         private static final int BACKGROUND_ALPHA = 0x1A;
 
-        final ViewGroup actionBar;
+        final RecyclerView list;
         private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint foregroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float iconSize;
         private final Path icon = new Path();
         private final RectF capsule = new RectF();
         private final Rect buttonBounds = new Rect();
@@ -145,87 +183,90 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         private float textWidth;
 
         /**
-         * Start padding of the action bar without the count, and the padding it was last given.
+         * Start padding of the list without the count, and the padding it was last given.
          */
         private int originalPaddingStart;
         private int appliedPaddingStart = -1;
+        private boolean originalClipToPadding;
 
         /**
-         * Where the first button starts without the count, from the start of the action bar,
-         * and its top and bottom. Measured only while the action bar is not scrolled.
+         * Where the first button starts without the count, from the start of the list,
+         * and its top and bottom. Measured only while the list is not scrolled.
          */
         private int buttonStart = -1;
         private int buttonTop;
         private int buttonBottom;
+        private boolean shown;
 
-        CountDrawable(ViewGroup actionBar) {
-            this.actionBar = actionBar;
-            foregroundPaint.setTypeface(TYPEFACE);
-            foregroundPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
-                    TEXT_SIZE_SP, actionBar.getResources().getDisplayMetrics()));
+        CountDrawable(RecyclerView list) {
+            this.list = list;
+            textPaint.setTypeface(TYPEFACE);
+            textPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
+                    TEXT_SIZE_SP, list.getResources().getDisplayMetrics()));
+            iconSize = textPaint.getTextSize() * ICON_SIZE_OF_TEXT;
+            iconPaint.setStyle(Paint.Style.STROKE);
+            iconPaint.setStrokeJoin(Paint.Join.ROUND);
+            iconPaint.setStrokeCap(Paint.Cap.ROUND);
+            iconPaint.setStrokeWidth(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
+                    ICON_STROKE_DP, list.getResources().getDisplayMetrics()));
         }
 
         void setText(@Nullable String newText) {
             text = newText;
-            textWidth = newText == null ? 0 : foregroundPaint.measureText(newText);
+            textWidth = newText == null ? 0 : textPaint.measureText(newText);
         }
 
         private int capsuleWidth() {
-            return HORIZONTAL_PADDING + ICON_SIZE + ICON_GAP + (int) Math.ceil(textWidth) + HORIZONTAL_PADDING;
+            return HORIZONTAL_PADDING + (int) Math.ceil(iconSize) + ICON_GAP
+                    + (int) Math.ceil(textWidth) + HORIZONTAL_PADDING;
         }
 
         /**
-         * Measures the first button and gives the action bar room for the count, or takes it back.
+         * Measures the first button and gives the list room for the count, or takes it back.
          */
         void layout() {
-            final int paddingStart = actionBar.getPaddingStart();
+            final int paddingStart = list.getPaddingStart();
             if (paddingStart != appliedPaddingStart) {
-                // Not changed yet, or the app set a padding of its own.
+                // Not changed yet, or Litho set the padding again.
                 originalPaddingStart = paddingStart;
                 appliedPaddingStart = paddingStart;
+                originalClipToPadding = list.getClipToPadding();
             }
             measureFirstButton();
 
             final boolean show = text != null && buttonStart >= 0 && buttonBottom > buttonTop;
-            final int width = capsuleWidth();
-            final int paddingWithCount = originalPaddingStart + (show ? width + BUTTON_GAP : 0);
+            final int paddingWithCount = originalPaddingStart + (show ? capsuleWidth() + BUTTON_GAP : 0);
             if (paddingWithCount != appliedPaddingStart) {
                 appliedPaddingStart = paddingWithCount;
-                actionBar.setPaddingRelative(paddingWithCount, actionBar.getPaddingTop(),
-                        actionBar.getPaddingEnd(), actionBar.getPaddingBottom());
+                list.setPaddingRelative(paddingWithCount, list.getPaddingTop(),
+                        list.getPaddingEnd(), list.getPaddingBottom());
+            }
+            // The buttons scroll over the room of the count, as the count scrolls away with them.
+            final boolean clipToPadding = !show && originalClipToPadding;
+            if (list.getClipToPadding() != clipToPadding) {
+                list.setClipToPadding(clipToPadding);
             }
 
-            setBounds(0, 0, actionBar.getWidth(), actionBar.getHeight());
-            if (show) {
-                final int left = ViewDirection.isRightToLeft(actionBar)
-                        ? actionBar.getWidth() - buttonStart - width
-                        : buttonStart;
-                capsule.set(left, buttonTop, left + width, buttonBottom);
-            } else {
-                capsule.setEmpty();
-            }
+            shown = show;
+            setBounds(0, 0, list.getWidth(), list.getHeight());
             invalidateSelf();
         }
 
         private void measureFirstButton() {
-            ViewGroup itemsHost = PlayerActionBar.findItemsHost(actionBar);
-            if (itemsHost == null || itemsHost.getChildCount() == 0) {
+            if (list.getChildCount() == 0 || list.computeHorizontalScrollOffset() != 0) {
                 return;
             }
-            if (itemsHost instanceof RecyclerView list && list.computeHorizontalScrollOffset() != 0) {
-                return;
-            }
-            View button = PlayerActionBar.findFirstClickable(itemsHost.getChildAt(0));
+            View button = PlayerActionBar.findFirstClickable(list.getChildAt(0));
             if (button == null || button.getWidth() == 0) {
                 return;
             }
 
             buttonBounds.set(0, 0, button.getWidth(), button.getHeight());
-            actionBar.offsetDescendantRectToMyCoords(button, buttonBounds);
-            final int startInBar = ViewDirection.isRightToLeft(actionBar)
-                    ? actionBar.getWidth() - buttonBounds.right
+            list.offsetDescendantRectToMyCoords(button, buttonBounds);
+            final int startInList = ViewDirection.isRightToLeft(list)
+                    ? list.getWidth() - buttonBounds.right
                     : buttonBounds.left;
-            buttonStart = startInBar - (appliedPaddingStart - originalPaddingStart);
+            buttonStart = startInList - (appliedPaddingStart - originalPaddingStart);
             buttonTop = buttonBounds.top;
             buttonBottom = buttonBounds.bottom;
         }
@@ -233,9 +274,15 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         @Override
         public void draw(@NonNull Canvas canvas) {
             String drawnText = text;
-            if (drawnText == null || capsule.isEmpty()) {
+            if (!shown || drawnText == null) {
                 return;
             }
+
+            final boolean rightToLeft = ViewDirection.isRightToLeft(list);
+            final int width = capsuleWidth();
+            final int start = buttonStart - list.computeHorizontalScrollOffset();
+            final int left = rightToLeft ? list.getWidth() - start - width : start;
+            capsule.set(left, buttonTop, left + width, buttonBottom);
 
             final int foreground = ThemeUtils.getAppForegroundColor();
             backgroundPaint.setColor(foreground);
@@ -244,24 +291,28 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
             canvas.drawRoundRect(capsule, radius, radius, backgroundPaint);
 
             // The play icon is not mirrored, as in the playback controls.
-            final boolean rightToLeft = ViewDirection.isRightToLeft(actionBar);
             final float centerY = capsule.centerY();
             final float iconLeft = rightToLeft
-                    ? capsule.right - HORIZONTAL_PADDING - ICON_SIZE
+                    ? capsule.right - HORIZONTAL_PADDING - iconSize
                     : capsule.left + HORIZONTAL_PADDING;
+            final float stroke = iconPaint.getStrokeWidth();
+            final float iconHeight = iconSize - stroke;
+            final float iconWidth = iconHeight * ICON_WIDTH_OF_HEIGHT;
+            final float strokeLeft = iconLeft + stroke / 2;
             icon.rewind();
-            icon.moveTo(iconLeft, centerY - ICON_SIZE / 2f);
-            icon.lineTo(iconLeft + ICON_SIZE, centerY);
-            icon.lineTo(iconLeft, centerY + ICON_SIZE / 2f);
+            icon.moveTo(strokeLeft, centerY - iconHeight / 2);
+            icon.lineTo(strokeLeft + iconWidth, centerY);
+            icon.lineTo(strokeLeft, centerY + iconHeight / 2);
             icon.close();
-            foregroundPaint.setColor(foreground);
-            canvas.drawPath(icon, foregroundPaint);
+            iconPaint.setColor(foreground);
+            canvas.drawPath(icon, iconPaint);
 
             final float textLeft = rightToLeft
                     ? iconLeft - ICON_GAP - textWidth
-                    : iconLeft + ICON_SIZE + ICON_GAP;
-            Paint.FontMetrics metrics = foregroundPaint.getFontMetrics();
-            canvas.drawText(drawnText, textLeft, centerY - (metrics.ascent + metrics.descent) / 2, foregroundPaint);
+                    : iconLeft + iconSize + ICON_GAP;
+            textPaint.setColor(foreground);
+            Paint.FontMetrics metrics = textPaint.getFontMetrics();
+            canvas.drawText(drawnText, textLeft, centerY - (metrics.ascent + metrics.descent) / 2, textPaint);
         }
 
         @Override
