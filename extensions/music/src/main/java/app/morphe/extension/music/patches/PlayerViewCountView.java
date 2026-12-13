@@ -53,6 +53,7 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
     private CountDrawable countDrawable;
     @Nullable
     private String count;
+    private boolean loading;
 
     public PlayerViewCountView(Context context) {
         super(context);
@@ -108,9 +109,11 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
 
     /**
      * @param formattedCount Formatted view count, or null to show none.
+     * @param countLoading   If the count is being fetched.
      */
-    void setCount(@Nullable String formattedCount) {
+    void setCount(@Nullable String formattedCount, boolean countLoading) {
         count = formattedCount;
+        loading = countLoading;
         update();
     }
 
@@ -137,7 +140,7 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
             list.getOverlay().add(drawable);
             countDrawable = drawable;
         }
-        drawable.setText(count);
+        drawable.setText(count, loading);
         drawable.layout();
     }
 
@@ -145,7 +148,7 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         CountDrawable drawable = countDrawable;
         if (drawable != null) {
             countDrawable = null;
-            drawable.setText(null);
+            drawable.setText(null, false);
             drawable.layout();
             drawable.list.getOverlay().remove(drawable);
         }
@@ -182,6 +185,7 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         @Nullable
         private String text;
         private float textWidth;
+        private boolean numberShown;
 
         /**
          * Start padding of the list without the count, and the padding it was last given.
@@ -214,8 +218,17 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
                     ICON_STROKE_DP, list.getResources().getDisplayMetrics()));
         }
 
-        void setText(@Nullable String newText) {
+        /**
+         * @param loading If the count is being fetched: a count already shown keeps its room and
+         *                is drawn without its number, so the buttons stay where they are.
+         */
+        void setText(@Nullable String newText, boolean loading) {
+            if (newText == null && loading && text != null) {
+                numberShown = false;
+                return;
+            }
             text = newText;
+            numberShown = true;
             textWidth = newText == null ? 0 : textPaint.measureText(newText);
         }
 
@@ -358,6 +371,9 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
             final float textLeft = rightToLeft
                     ? iconLeft - ICON_GAP - textWidth
                     : iconLeft + iconSize + ICON_GAP;
+            if (!numberShown) {
+                return;
+            }
             textPaint.setColor(foreground);
             Paint.FontMetrics metrics = textPaint.getFontMetrics();
             canvas.drawText(drawnText, textLeft, centerY - (metrics.ascent + metrics.descent) / 2, textPaint);

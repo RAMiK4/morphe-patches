@@ -54,6 +54,11 @@ public final class PlayerViewCountPatch {
     private static String currentCount;
 
     /**
+     * If the count of the track on screen is being fetched. Main thread only.
+     */
+    private static boolean currentLoading;
+
+    /**
      * Views of the players that are attached. Main thread only.
      */
     private static final Set<PlayerViewCountView> views = Collections.newSetFromMap(new WeakHashMap<>());
@@ -71,7 +76,7 @@ public final class PlayerViewCountPatch {
         try {
             currentVideoId = videoId;
             Long cached = viewCounts.get(videoId);
-            showCount(videoId, cached);
+            showCount(videoId, cached, cached == null);
             if (cached != null) {
                 return;
             }
@@ -79,8 +84,8 @@ public final class PlayerViewCountPatch {
                 Long count = fetchViewCount(videoId);
                 if (count != null) {
                     viewCounts.put(videoId, count);
-                    showCount(videoId, count);
                 }
+                showCount(videoId, count, false);
             });
         } catch (Exception ex) {
             Logger.printException(() -> "newVideoLoaded failure", ex);
@@ -89,21 +94,26 @@ public final class PlayerViewCountPatch {
 
     static void addView(PlayerViewCountView view) {
         views.add(view);
-        view.setCount(currentCount);
+        view.setCount(currentCount, currentLoading);
     }
 
     static void removeView(PlayerViewCountView view) {
         views.remove(view);
     }
 
-    private static void showCount(String videoId, @Nullable Long count) {
+    /**
+     * @param loading If the count is being fetched. The count of the previous track is then kept in
+     *                view without its number, so the buttons do not move until the count is known.
+     */
+    private static void showCount(String videoId, @Nullable Long count, boolean loading) {
         Utils.runOnMainThread(() -> {
             if (!videoId.equals(currentVideoId)) {
                 return;
             }
             currentCount = count == null ? null : ReturnYouTubeDislike.formatLikeCount(count);
+            currentLoading = loading;
             for (PlayerViewCountView view : views) {
-                view.setCount(currentCount);
+                view.setCount(currentCount, loading);
             }
         });
     }
