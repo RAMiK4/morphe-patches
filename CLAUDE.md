@@ -130,7 +130,7 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (test bekleniyor)
+### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (devam ediyor)
 
 - **İstek:** oynatıcı aksiyon çubuğunda, beğeni düğmesinden önce, sol kenarda play ikonlu izlenme sayısı.
 - **Dal `claude/relaxed-carson-lc5dak`** (`bfedbc3fb`, tek commit, upstream `dev` `cd870bc64`). Yeni yama "Player view count",
@@ -151,7 +151,13 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   ölçülüyor, liste boyutu değişmedikçe bir kez. Test derlemesi Actions'ta takıldı: önce Maven 429, sonra Morphe CLI v2.7.0
   release asset indirmesi HTTP 618 (yalnız o dosya bozuk). Geçici çözüm: yt-music-morphe `claude/relaxed-carson-lc5dak` dalında
   `release.yml` indirme başarısızsa CLI'yi etiketten `shadowJar` ile derliyor (main değişmedi); bu daldan dispatch:
-  run 49165993585 başarılı, `test-build`. Onay bekleniyor.
+  run 49165993585 başarılı, `test-build`.
+- **Kullanıcı onayı (3. tur):** açılışta hap yerinde, kaydırınca dışarı çıkıyor, beğenide yerinde kalıyor. **Açık sorun:** parça
+  değişince bir anlığına (ms) beğeni hapı listenin en başına (hapın yerine) dönüp sonra hapın sonrasına geçiyor. Olası neden: Litho
+  yeni parçada listeyi yeniden bağlarken padding'i sıfırlıyor, `onGlobalLayout` padding'i bir kare sonra geri veriyor. Çözüm adayı:
+  `OnPreDrawListener` ile çizimden önce padding'i yeniden uygulamak (ve o kareyi atlamak), ya da `View.OnLayoutChangeListener`.
+  Kullanıcı yeni sohbette YT Music logunu ekleyecek. Sonra: PR temizliği (`printDebug`'lar), `feat/` PR dalı, upstream PR.
+  yt-music-morphe CLI yedek adımı yalnız çalışma dalında; `main`'e alınıp alınmayacağı kullanıcıya soruldu (yanıt yok).
 
 ### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 açık)
 
