@@ -143,8 +143,12 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   bulunuyor, preDraw'da kayma/alfa değişince durum çubuğu yeniden çiziliyor. Test: yt-morphe run 49099191396 (publish kapalı).
   Onaydan sonra PR dalı `fix/shorts-ambient-status-bar-scrim`.
 - **Bildiren 21.35.448'de denedi (fork .mpp, run 49101822632): sorun sürüyor.** Log test derlemesinden ama ambient logu yok.
-  Geçici `TopProbe` (`0x…` commit'i, yalnız test dalı; debug açıkken üstteki görünümleri, karartmayı, inset/video/pictureTop'u
+  Geçici `TopProbe` (`efaffdb57` commit'i, yalnız test dalı; debug açıkken üstteki görünümleri, karartmayı, inset/video/pictureTop'u
   değişince loglar) eklendi, .mpp run 49107652895. Probe'lu log + ekran görüntüsü bekleniyor. PR'dan önce probe commit'i çıkarılır.
+- **Probe logu (21.35.448):** karartma `reel_scrim_shorts_while_top` `[0,121][1080,445]`, #66000000→saydam: durum çubuğunun
+  hemen altından başlıyor (bizim aradığımız id'ler yoktu, `scrim=none`). Video 226'da, `topFraction=0`. Düzeltme genişletildi:
+  bu id de aranıyor, karartma durum çubuğunda ya da hemen altında başlıyorsa (`top <= inset`) durum çubuğuna üst rengiyle
+  (GradientDrawable `getColors()[0]` × görünüm alfası) devam ediyor. .mpp run 49116341741 (probe hâlâ içinde), test bekleniyor.
 
 ### 2026-12-12: Ambient renkler: ana sayfa üst çubuğu koyu, Shorts durum çubuğu (Shorts PR 6338 birleşti, ana sayfa bandı açık)
 
