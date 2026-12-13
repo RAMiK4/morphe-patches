@@ -149,7 +149,9 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   düğmeleri yerinde tutuyor) ve beğeniden sonra hap beğeni düğmesinin üstüne geliyor (yeniden çizimde iç tıklanabilir parça ölçülüyordu).
   Düzeltme: liste baştayken padding eklenince `scrollBy` ile başa kaydırılıyor; ilk öğenin tüm tıklanabilir parçalarının birleşimi
   ölçülüyor, liste boyutu değişmedikçe bir kez. Test derlemesi Actions'ta takıldı: önce Maven 429, sonra Morphe CLI v2.7.0
-  release asset indirmesi HTTP 618 (run 49158139986 ve 49161524744); GitHub tarafı, sonra yeniden denenecek.
+  release asset indirmesi HTTP 618 (yalnız o dosya bozuk). Geçici çözüm: yt-music-morphe `claude/relaxed-carson-lc5dak` dalında
+  `release.yml` indirme başarısızsa CLI'yi etiketten `shadowJar` ile derliyor (main değişmedi); bu daldan dispatch:
+  run 49165993585 başarılı, `test-build`. Onay bekleniyor.
 
 ### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 açık)
 
