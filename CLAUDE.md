@@ -153,6 +153,11 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   upstream `dev` `8c62f4886`). Kullanıcı için Amoled test APK: yt-morphe run 49124685010 (`test-build`). PR bağlantısı kullanıcıya
   verildi (Closes 6318). Kullanıcı kendi cihazında da onayladı, **upstream PR 6376** açıldı; bakımcı incelemesi bekleniyor.
   Dala bakımcı push ederse yerel commit'ten önce `origin`'den çekilir. Test dalı `claude/clever-tesla-ped5hl` probe'lu geçmiş olarak duruyor.
+- **Bakımcı `f00aae453` ekledi:** bizim hatamız, karartma durumu yalnız `draw`'da kaydediliyordu; renkler gelmeden `draw` erken
+  döndüğü için preDraw her karede yeniden çizim istiyordu (Shorts açıkken sürekli çizim). Durum `updateTopScrim`'de kaydediliyor;
+  alttan başlayan karartma için `getColors()[0]` yerine drawable'ın üst satırı gerilerek çiziliyor; yardımcılar `StatusBarLight`
+  içine taşındı. Ders: invalidate kararını veren durum, çizimin erken döndüğü yolda da güncellenmeli. Ana akış gri kartlarıyla
+  ilgisi yok (yalnız Shorts açıkken). Bakımcı commit'iyle test APK: yt-morphe run 49137790416.
 
 ### 2026-12-12: Ambient renkler: ana sayfa üst çubuğu koyu, Shorts durum çubuğu (Shorts PR 6338 birleşti, ana sayfa bandı açık)
 
