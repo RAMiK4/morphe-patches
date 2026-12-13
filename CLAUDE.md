@@ -130,7 +130,7 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-13: Shorts durum çubuğu hâlâ kaynaşmıyor (issue 6318 yeniden, test derlemesi bekleniyor)
+### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, bildiren onayladı, PR hazır)
 
 - **Bildirim:** issue 6318 kullanıcısı PR 6338'den sonra da sorunun sürdüğünü söyledi (ekran görüntüsü + log, 1080x2414,
   durum çubuğu 121 px, eski hedef düzeni: video üst çubuğun altında, y=226).
@@ -149,6 +149,9 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   hemen altından başlıyor (bizim aradığımız id'ler yoktu, `scrim=none`). Video 226'da, `topFraction=0`. Düzeltme genişletildi:
   bu id de aranıyor, karartma durum çubuğunda ya da hemen altında başlıyorsa (`top <= inset`) durum çubuğuna üst rengiyle
   (GradientDrawable `getColors()[0]` × görünüm alfası) devam ediyor. .mpp run 49116341741 (probe hâlâ içinde), test bekleniyor.
+- **Bildiren 21.35.448'de onayladı.** PR dalı `fix/shorts-ambient-status-bar-scrim` (`3a0be8603`, tek commit, probe yok,
+  upstream `dev` `8c62f4886`). Kullanıcı için Amoled test APK: yt-morphe run 49124685010 (`test-build`). PR bağlantısı kullanıcıya
+  verildi (Closes 6318); kullanıcının kendi testi ve PR'ın açılması bekleniyor.
 
 ### 2026-12-12: Ambient renkler: ana sayfa üst çubuğu koyu, Shorts durum çubuğu (Shorts PR 6338 birleşti, ana sayfa bandı açık)
 
