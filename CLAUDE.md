@@ -158,6 +158,10 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   alttan başlayan karartma için `getColors()[0]` yerine drawable'ın üst satırı gerilerek çiziliyor; yardımcılar `StatusBarLight`
   içine taşındı. Ders: invalidate kararını veren durum, çizimin erken döndüğü yolda da güncellenmeli. Ana akış gri kartlarıyla
   ilgisi yok (yalnız Shorts açıkken). Bakımcı commit'iyle test APK: yt-morphe run 49137790416.
+- **Gri kartlar (açılışta, dev.13'te yok):** test dalları dev.13'ten sonraki upstream commit'lerini de içeriyordu; neden büyük
+  olasılıkla upstream `8c62f4886` "Remove the patch that disables RenderNext" (6355): RenderNext ile çizilen kartlar Litho
+  kancalarından (`getLithoColor`, Feed view count rozetleri: logda "Duration badge not found") geçmiyor. Ayırmak için
+  dev.13 + yalnız Shorts commit'leri: dal `claude/clever-tesla-ped5hl` (zorla yeniden kuruldu), yt-morphe run 49141762867.
 
 ### 2026-12-12: Ambient renkler: ana sayfa üst çubuğu koyu, Shorts durum çubuğu (Shorts PR 6338 birleşti, ana sayfa bandı açık)
 
