@@ -162,6 +162,9 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   olasılıkla upstream `8c62f4886` "Remove the patch that disables RenderNext" (6355): RenderNext ile çizilen kartlar Litho
   kancalarından (`getLithoColor`, Feed view count rozetleri: logda "Duration badge not found") geçmiyor. Ayırmak için
   dev.13 + yalnız Shorts commit'leri: dal `claude/clever-tesla-ped5hl` (zorla yeniden kuruldu), yt-morphe run 49141762867.
+  **Sonuç:** o derlemede kartlar normal, 6376 aklandı. "Duration badge not found" dev.13 derlemesinde de var (72 kez), ayırt
+  edici değil. Kalan şüpheliler dev.13 sonrası 4 upstream commit'i; en olası `8c62f4886`. Kesinleştirmek için dev.13 + yalnız
+  `8c62f4886` derlemesi önerildi; doğrulanırsa kullanıcı upstream'e bildirecek.
 
 ### 2026-12-12: Ambient renkler: ana sayfa üst çubuğu koyu, Shorts durum çubuğu (Shorts PR 6338 birleşti, ana sayfa bandı açık)
 
