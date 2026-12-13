@@ -142,6 +142,9 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   pencere tepesini kaplayan görünür üst karartmayı (konumunda, ata alfa çarpımıyla) durum çubuğuna yeniden çiziyor; karartma tick'te
   bulunuyor, preDraw'da kayma/alfa değişince durum çubuğu yeniden çiziliyor. Test: yt-morphe run 49099191396 (publish kapalı).
   Onaydan sonra PR dalı `fix/shorts-ambient-status-bar-scrim`.
+- **Bildiren 21.35.448'de denedi (fork .mpp, run 49101822632): sorun sürüyor.** Log test derlemesinden ama ambient logu yok.
+  Geçici `TopProbe` (`0x…` commit'i, yalnız test dalı; debug açıkken üstteki görünümleri, karartmayı, inset/video/pictureTop'u
+  değişince loglar) eklendi, .mpp run 49107652895. Probe'lu log + ekran görüntüsü bekleniyor. PR'dan önce probe commit'i çıkarılır.
 
 ### 2026-12-12: Ambient renkler: ana sayfa üst çubuğu koyu, Shorts durum çubuğu (Shorts PR 6338 birleşti, ana sayfa bandı açık)
 
