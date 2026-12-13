@@ -162,7 +162,11 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   geri veriyordu, liste düğmeleri yerinde tutuyor, `post(scrollToStart)` bir kare sonra kaydırıyordu (arada beğeni hapın yerinde).
   Düzeltme: padding eklenince/çıkınca liste baştaysa çocuklar aynı karede `offsetLeftAndRight` ile kaydırılıyor (sonraki
   layout onların yerinden diziyor), `scrollToStart` kalktı. (`ItemDecoration` denenemez: RecyclerView metotları obfuscated.)
-  Test: yt-music-morphe run 49174613649 (`test-build`), onay bekleniyor. CLI yedek adımı için öneri: `main`'e alınsın.
+  Test: run 49174613649; kullanıcı kaymanın gittiğini onayladı. CLI yedek adımı: kullanıcı kararı şimdilik `main`'e alınmıyor
+  (ileride derleme sorunları artarsa yeniden düşünülür).
+- **5. tur (`a72d8abff`):** sayısı önbellekte olmayan parçaya geçince hap kaldırılıyor (düğmeler sola), sayı gelince geri ekleniyordu.
+  Düzeltme: yüklenirken önceki hap genişliğiyle, yalnız ikonla kalıyor; istek başarısızsa kaldırılıyor. Test: run 49180087437,
+  onay bekleniyor. Sonra: PR temizliği, `feat/` dalı, upstream PR.
 
 ### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 açık)
 
