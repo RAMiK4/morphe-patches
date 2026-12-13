@@ -177,6 +177,7 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         private final Path icon = new Path();
         private final RectF capsule = new RectF();
         private final Rect buttonBounds = new Rect();
+        private final Rect clickableBounds = new Rect();
 
         @Nullable
         private String text;
@@ -196,6 +197,8 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         private int buttonStart = -1;
         private int buttonTop;
         private int buttonBottom;
+        private int measuredWidth;
+        private int measuredHeight;
         private boolean shown;
 
         CountDrawable(RecyclerView list) {
@@ -238,8 +241,13 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
             final int paddingWithCount = originalPaddingStart + (show ? capsuleWidth() + BUTTON_GAP : 0);
             if (paddingWithCount != appliedPaddingStart) {
                 appliedPaddingStart = paddingWithCount;
+                final boolean atStart = list.computeHorizontalScrollOffset() == 0;
                 list.setPaddingRelative(paddingWithCount, list.getPaddingTop(),
                         list.getPaddingEnd(), list.getPaddingBottom());
+                if (atStart) {
+                    // The list keeps its buttons where they are, which scrolls the count out of view.
+                    list.post(this::scrollToStart);
+                }
             }
             // The buttons scroll over the room of the count, as the count scrolls away with them.
             final boolean clipToPadding = !show && originalClipToPadding;
@@ -252,23 +260,57 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
             invalidateSelf();
         }
 
+        private void scrollToStart() {
+            final int offset = list.computeHorizontalScrollOffset();
+            if (offset != 0) {
+                list.scrollBy(ViewDirection.isRightToLeft(list) ? offset : -offset, 0);
+            }
+        }
+
+        /**
+         * Measured once for each size of the list, as Litho can mount the buttons again at any time,
+         * such as after a like, when they are not where they stay.
+         */
         private void measureFirstButton() {
-            if (list.getChildCount() == 0 || list.computeHorizontalScrollOffset() != 0) {
+            if ((buttonStart >= 0 && list.getWidth() == measuredWidth && list.getHeight() == measuredHeight)
+                    || list.getChildCount() == 0 || list.computeHorizontalScrollOffset() != 0) {
                 return;
             }
-            View button = PlayerActionBar.findFirstClickable(list.getChildAt(0));
-            if (button == null || button.getWidth() == 0) {
+            View item = list.getChildAt(0);
+            buttonBounds.setEmpty();
+            addClickableBounds(item);
+            if (buttonBounds.isEmpty()) {
                 return;
             }
 
-            buttonBounds.set(0, 0, button.getWidth(), button.getHeight());
-            list.offsetDescendantRectToMyCoords(button, buttonBounds);
             final int startInList = ViewDirection.isRightToLeft(list)
                     ? list.getWidth() - buttonBounds.right
                     : buttonBounds.left;
             buttonStart = startInList - (appliedPaddingStart - originalPaddingStart);
             buttonTop = buttonBounds.top;
             buttonBottom = buttonBounds.bottom;
+            measuredWidth = list.getWidth();
+            measuredHeight = list.getHeight();
+        }
+
+        /**
+         * Adds the bounds of the clickable views of the first item, such as the like and dislike
+         * halves of its button, so the button is measured from its outer edge.
+         */
+        private void addClickableBounds(View view) {
+            if (view.getVisibility() != View.VISIBLE) {
+                return;
+            }
+            if (view.isClickable() && view.getWidth() > 0) {
+                clickableBounds.set(0, 0, view.getWidth(), view.getHeight());
+                list.offsetDescendantRectToMyCoords(view, clickableBounds);
+                buttonBounds.union(clickableBounds);
+            }
+            if (view instanceof ViewGroup group) {
+                for (int i = 0, count = group.getChildCount(); i < count; i++) {
+                    addClickableBounds(group.getChildAt(i));
+                }
+            }
         }
 
         @Override
