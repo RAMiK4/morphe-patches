@@ -240,13 +240,13 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
             final boolean show = text != null && buttonStart >= 0 && buttonBottom > buttonTop;
             final int paddingWithCount = originalPaddingStart + (show ? capsuleWidth() + BUTTON_GAP : 0);
             if (paddingWithCount != appliedPaddingStart) {
+                final int added = paddingWithCount - appliedPaddingStart;
                 appliedPaddingStart = paddingWithCount;
                 final boolean atStart = list.computeHorizontalScrollOffset() == 0;
                 list.setPaddingRelative(paddingWithCount, list.getPaddingTop(),
                         list.getPaddingEnd(), list.getPaddingBottom());
                 if (atStart) {
-                    // The list keeps its buttons where they are, which scrolls the count out of view.
-                    list.post(this::scrollToStart);
+                    moveButtons(added);
                 }
             }
             // The buttons scroll over the room of the count, as the count scrolls away with them.
@@ -260,10 +260,16 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
             invalidateSelf();
         }
 
-        private void scrollToStart() {
-            final int offset = list.computeHorizontalScrollOffset();
-            if (offset != 0) {
-                list.scrollBy(ViewDirection.isRightToLeft(list) ? offset : -offset, 0);
+        /**
+         * The list lays out its buttons again from where they are, so without this it would keep them
+         * where they are, scrolling the count out of view. Litho sets the padding again when another
+         * song is played, after the buttons are laid out without the count, so they are moved before
+         * they are drawn there.
+         */
+        private void moveButtons(int distance) {
+            final int offset = ViewDirection.isRightToLeft(list) ? -distance : distance;
+            for (int i = 0, count = list.getChildCount(); i < count; i++) {
+                list.getChildAt(i).offsetLeftAndRight(offset);
             }
         }
 
