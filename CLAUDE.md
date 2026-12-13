@@ -145,6 +145,11 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   `clipToPadding=false`) veriliyor, hap kaydırma konumuyla (`computeHorizontalScrollOffset`) çiziliyor, düğmelerle kayıyor.
   Liste `RecyclerView` değilse hap çizilmez (doğrulanmadı). Test: run 49155816455, onay bekleniyor.
   Kullanıcının verdiği log YouTube'dan (YT Music değil).
+- **3. tur (`463176191`):** kullanıcı kaymayı onayladı; iki sorun: açılışta hap solda ekran dışında (padding eklenince liste
+  düğmeleri yerinde tutuyor) ve beğeniden sonra hap beğeni düğmesinin üstüne geliyor (yeniden çizimde iç tıklanabilir parça ölçülüyordu).
+  Düzeltme: liste baştayken padding eklenince `scrollBy` ile başa kaydırılıyor; ilk öğenin tüm tıklanabilir parçalarının birleşimi
+  ölçülüyor, liste boyutu değişmedikçe bir kez. Test derlemesi Actions'ta takıldı: önce Maven 429, sonra Morphe CLI v2.7.0
+  release asset indirmesi HTTP 618 (run 49158139986 ve 49161524744); GitHub tarafı, sonra yeniden denenecek.
 
 ### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 açık)
 
