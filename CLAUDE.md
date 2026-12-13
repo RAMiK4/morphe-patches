@@ -130,6 +130,19 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
+### 2026-12-13: Shorts durum çubuğu hâlâ kaynaşmıyor (issue 6318 yeniden, test derlemesi bekleniyor)
+
+- **Bildirim:** issue 6318 kullanıcısı PR 6338'den sonra da sorunun sürdüğünü söyledi (ekran görüntüsü + log, 1080x2414,
+  durum çubuğu 121 px, eski hedef düzeni: video üst çubuğun altında, y=226).
+- **Ölçüm:** durum çubuğu degradesi 121'de bitiyor (6338'siz eski derleme gibi; log üçüncü taraf/fork eklentili bir derlemeden).
+  Ama üst çubuk ayrıca kararıyor: Shorts'un üst karartması `reel_scrim_top` (`reel_player_overlay_scrims`, #99000000→saydam,
+  120dp, centerY 0.3; dikey türü `reel_scrim_vertical_top` #4C000000 64dp) pencere tepesinden başlıyor; durum çubuğundaki kısmını
+  `StatusBarLight` (decor overlay, opak) örtüyor. Üst çubuk ölçümleri bu modelle örtüşüyor. 6338 olsa da sınırda sıçrama kalıyor.
+- **Düzeltme (dal `claude/clever-tesla-ped5hl`, `0650e95a8`, upstream `dev` `1aa80510b` üzerinde):** `StatusBarLight` parıltıdan sonra
+  pencere tepesini kaplayan görünür üst karartmayı (konumunda, ata alfa çarpımıyla) durum çubuğuna yeniden çiziyor; karartma tick'te
+  bulunuyor, preDraw'da kayma/alfa değişince durum çubuğu yeniden çiziliyor. Test: yt-morphe run 49099191396 (publish kapalı).
+  Onaydan sonra PR dalı `fix/shorts-ambient-status-bar-scrim`.
+
 ### 2026-12-12: Ambient renkler: ana sayfa üst çubuğu koyu, Shorts durum çubuğu (Shorts PR 6338 birleşti, ana sayfa bandı açık)
 
 - **Dal `claude/upbeat-clarke-vou78i`** (upstream `dev` `e5c159037` üzerinde, tek commit). Test: yt-morphe `release.yml`,
