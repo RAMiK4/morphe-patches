@@ -130,6 +130,17 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
+### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (test bekleniyor)
+
+- **İstek:** oynatıcı aksiyon çubuğunda, beğeni düğmesinden önce, sol kenarda play ikonlu izlenme sayısı.
+- **Dal `claude/relaxed-carson-lc5dak`** (`bfedbc3fb`, tek commit, upstream `dev` `cd870bc64`). Yeni yama "Player view count",
+  ayar `morphe_music_player_view_count` (Player ekranı, varsayılan kapalı, yeniden başlatma).
+- **Yöntem:** sayı WEB_REMIX `/player` `videoDetails.viewCount` (TrackArtwork gibi), `musicVideoIdHook` ile. `watch_while_layout`
+  (ve 9.39+ `watch_while_layout_player`) içinde `video_action_bar`'ın yanına gizli `PlayerViewCountView`; çubuğa başlangıç
+  padding'i verip overlay'de hap çiziyor, hap ilk düğmenin (kaydırılmamışken ölçülen) eski yerinde ve yüksekliğinde. Hap sabit, kaymıyor.
+- **Test:** yt-music-morphe run 49152460348 (`official_only`, publish kapalı, `test-build`; ilk deneme Maven 429, yeniden çalıştırıldı).
+  Kullanıcı onayı bekleniyor (hizalama, boşluk, arka plan rengi).
+
 ### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 açık)
 
 - **Bildirim:** issue 6318 kullanıcısı PR 6338'den sonra da sorunun sürdüğünü söyledi (ekran görüntüsü + log, 1080x2414,
