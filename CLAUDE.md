@@ -139,7 +139,12 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   (ve 9.39+ `watch_while_layout_player`) içinde `video_action_bar`'ın yanına gizli `PlayerViewCountView`; çubuğa başlangıç
   padding'i verip overlay'de hap çiziyor, hap ilk düğmenin (kaydırılmamışken ölçülen) eski yerinde ve yüksekliğinde. Hap sabit, kaymıyor.
 - **Test:** yt-music-morphe run 49152460348 (`official_only`, publish kapalı, `test-build`; ilk deneme Maven 429, yeniden çalıştırıldı).
-  Kullanıcı onayı bekleniyor (hizalama, boşluk, arka plan rengi).
+  Kullanıcı çalıştığını onayladı (izlenme geliyor, hap uyumlu).
+- **2. tur (`6624cf868`):** ikon akış izlenme rozetindekiyle aynı (çizgi üçgen, yuvarlak köşe). Sabit hapın arkasından kaydırılan
+  düğmeler metnin bittiği yerden görünüyordu: dolgu artık `video_action_bar` yerine öğe listesine (`RecyclerView`,
+  `clipToPadding=false`) veriliyor, hap kaydırma konumuyla (`computeHorizontalScrollOffset`) çiziliyor, düğmelerle kayıyor.
+  Liste `RecyclerView` değilse hap çizilmez (doğrulanmadı). Test: run 49155816455, onay bekleniyor.
+  Kullanıcının verdiği log YouTube'dan (YT Music değil).
 
 ### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 açık)
 
