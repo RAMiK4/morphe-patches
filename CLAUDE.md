@@ -171,6 +171,10 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
 - **PR dalı `fix/shorts-ambient-status-bar`** (`6bb20ba1e`, yalnız Shorts düzeltmesi, probe yok, upstream `dev` `7918e67b5`).
   **Upstream PR 6338** açılır açılmaz birleşti (`579e3cb57`, değişiklik aynen). 21.35 kullanıcısının onayı gelmedi.
   Ana sayfa bandı açık: nedeni bulunursa ayrı PR; probe yalnız `claude/upbeat-clarke-vou78i` test dalında.
+- **2026-12-13 ek bulgu (6376 test APK'sında, Shorts düzeltmesiyle ilgisiz):** ana akışta bazen kart gövdeleri renkli/saydam değil,
+  nötr gri (#212121→#2b2b2b, `getLithoColor` ışığı uygulamamış; renk hesabı #212121'i saydam yapardı, yani durum sorunu).
+  Bir görüntüde logo satırı bandı da var. Logda Shorts'tan Ana sayfaya dönüş (gizli sayfa yeniden gösteriliyor) Shorts kapanmadan
+  önce oluyor; şüphe: dönüşte `lithoPending`/`lithoSeeThrough` yeniden seçilmiyor. Tetikleyici kullanıcıya soruldu.
 
 ### 2026-12-10: Cam küçük resim rozetleri (PR hazır, kullanıcı açacak)
 
