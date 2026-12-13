@@ -158,6 +158,11 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   `OnPreDrawListener` ile çizimden önce padding'i yeniden uygulamak (ve o kareyi atlamak), ya da `View.OnLayoutChangeListener`.
   Kullanıcı yeni sohbette YT Music logunu ekleyecek. Sonra: PR temizliği (`printDebug`'lar), `feat/` PR dalı, upstream PR.
   yt-music-morphe CLI yedek adımı yalnız çalışma dalında; `main`'e alınıp alınmayacağı kullanıcıya soruldu (yanıt yok).
+- **4. tur (`747c22898`):** neden: parça değişince Litho padding'i sıfırlayıp düğmeleri hapsız dizdikten sonra `onGlobalLayout` padding'i
+  geri veriyordu, liste düğmeleri yerinde tutuyor, `post(scrollToStart)` bir kare sonra kaydırıyordu (arada beğeni hapın yerinde).
+  Düzeltme: padding eklenince/çıkınca liste baştaysa çocuklar aynı karede `offsetLeftAndRight` ile kaydırılıyor (sonraki
+  layout onların yerinden diziyor), `scrollToStart` kalktı. (`ItemDecoration` denenemez: RecyclerView metotları obfuscated.)
+  Test: yt-music-morphe run 49174613649 (`test-build`), onay bekleniyor. CLI yedek adımı için öneri: `main`'e alınsın.
 
 ### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 açık)
 
