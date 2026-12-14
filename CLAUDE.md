@@ -170,6 +170,8 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
 - **PR dalı `feat/music-player-view-count`** (`75f959c73`, tek commit, upstream `dev` `cd870bc64`); temizlikte değişiklik gerekmedi
   (kalan loglar hata yolları ve sayı geldi bilgisi). Upstream'de ilgili issue yok (şablon yeni özellik için issue istiyor; bakımcı
   sorabilir). PR bağlantısı kullanıcıya verildi; açılınca numara buraya yazılır.
+- **9.50.51 testi (PR'dan önce, desteklenen en yeni sürüm):** PR dalıyla yt-music-morphe run 49191968129 (`source`'ta artık
+  9.50.51; önceki testler 9.49.51), yama uygulandı, kullanıcı testi bekleniyor.
 
 ### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 açık)
 
