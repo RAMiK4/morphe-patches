@@ -130,7 +130,7 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (devam ediyor)
+### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (PR hazır, kullanıcı açacak)
 
 - **İstek:** oynatıcı aksiyon çubuğunda, beğeni düğmesinden önce, sol kenarda play ikonlu izlenme sayısı.
 - **Dal `claude/relaxed-carson-lc5dak`** (`bfedbc3fb`, tek commit, upstream `dev` `cd870bc64`). Yeni yama "Player view count",
@@ -166,7 +166,10 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   (ileride derleme sorunları artarsa yeniden düşünülür).
 - **5. tur (`a72d8abff`):** sayısı önbellekte olmayan parçaya geçince hap kaldırılıyor (düğmeler sola), sayı gelince geri ekleniyordu.
   Düzeltme: yüklenirken önceki hap genişliğiyle, yalnız ikonla kalıyor; istek başarısızsa kaldırılıyor. Test: run 49180087437,
-  onay bekleniyor. Sonra: PR temizliği, `feat/` dalı, upstream PR.
+  kullanıcı onayladı (kayma yok).
+- **PR dalı `feat/music-player-view-count`** (`75f959c73`, tek commit, upstream `dev` `cd870bc64`); temizlikte değişiklik gerekmedi
+  (kalan loglar hata yolları ve sayı geldi bilgisi). Upstream'de ilgili issue yok (şablon yeni özellik için issue istiyor; bakımcı
+  sorabilir). PR bağlantısı kullanıcıya verildi; açılınca numara buraya yazılır.
 
 ### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 açık)
 
