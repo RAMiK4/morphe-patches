@@ -171,7 +171,9 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   (kalan loglar hata yolları ve sayı geldi bilgisi). Upstream'de ilgili issue yok (şablon yeni özellik için issue istiyor; bakımcı
   sorabilir). PR bağlantısı kullanıcıya verildi; açılınca numara buraya yazılır.
 - **9.50.51 testi (PR'dan önce, desteklenen en yeni sürüm):** PR dalıyla yt-music-morphe run 49191968129 (`source`'ta artık
-  9.50.51; önceki testler 9.49.51), yama uygulandı, kullanıcı testi bekleniyor.
+  9.50.51; önceki testler 9.49.51), kullanıcı onayladı. İstekle ayar varsayılan açık, play ikonu diğer düğme ikonları
+  kadar (17dp, çizgi 2dp, boşluk 8dp); PR dalı commit'i yeniden yazıldı (`468169ac1`, PR henüz açılmamıştı).
+  Test: run 49194975362, onay bekleniyor; PR bağlantısı (açıklama "on by default") verildi.
 
 ### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 açık)
 
