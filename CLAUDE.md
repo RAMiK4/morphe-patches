@@ -130,7 +130,7 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (PR hazır, kullanıcı açacak)
+### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (upstream PR 6402 açık)
 
 - **İstek:** oynatıcı aksiyon çubuğunda, beğeni düğmesinden önce, sol kenarda play ikonlu izlenme sayısı.
 - **Dal `claude/relaxed-carson-lc5dak`** (`bfedbc3fb`, tek commit, upstream `dev` `cd870bc64`). Yeni yama "Player view count",
@@ -175,7 +175,8 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   kadar (17dp, çizgi 2dp, boşluk 8dp); PR dalı commit'i yeniden yazıldı (`468169ac1`, PR henüz açılmamıştı).
   Test: run 49194975362, ikon onaylandı; PR bağlantısı (açıklama "on by default") verildi.
 - **Hap boşlukları (diğer haplara yakın):** kenar 12→16dp, ikon-metin 8→12dp, ikon 17→18dp (`8193ca967`, PR dalı yeniden yazıldı).
-  Test: run 49198401790, onay bekleniyor.
+  Test: run 49198401790, kullanıcı onayladı. **Upstream PR 6402** açıldı (dal `feat/music-player-view-count`, `8193ca967`);
+  bakımcı incelemesi bekleniyor. Dala bakımcı push ederse yerel commit'ten önce `origin`'den çekilir, force-push yapılmaz.
 
 ### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 açık)
 
