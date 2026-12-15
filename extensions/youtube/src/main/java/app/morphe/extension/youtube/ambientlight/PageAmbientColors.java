@@ -1394,6 +1394,14 @@ public final class PageAmbientColors {
         private void onPreDraw() {
             try {
                 View root = rootRef.get();
+                if (root != null && page == Page.FEED && root.isShown()) {
+                    View probeToolbar = NavigationBar.getToolbarLayout();
+                    TopBarProbe.check(root, "shown=" + shownPage + " transparent=" + hasTransparentTopBar()
+                            + " feedTabLeft=" + feedTabLeft + " away=" + navigatingAway + " lit=" + isLit()
+                            + " current=" + isCurrent() + " colors=" + hasColors + " shownLight=" + (shownLight() != null)
+                            + " toolbarUnlit=" + (probeToolbar != null && probeToolbar.getBackground() instanceof Overlay o
+                            && o.drewUnlit()) + " shorts=" + ShortsAmbientColors.probeState());
+                }
                 if (root == null || !isLit() || !isCurrent() || !root.isShown()) return;
                 updateStatusBar(true);
                 rewrapAroundViews(root);

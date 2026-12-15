@@ -278,7 +278,13 @@ public final class ShortsAmbientColors {
         return SystemClock.uptimeMillis() - movedTime >= SETTLE_MS;
     }
 
+    static String probeState() {
+        return "open=" + open + " shown=" + videoShown + " colors=" + hasColors + " wrapped=" + wrapped.size()
+                + " scrims=" + scrimLights.size();
+    }
+
     private static void setOpen(boolean isOpen) {
+        Logger.printDebug(() -> "Shorts ambient setOpen: " + isOpen + " (was " + open + ")");
         open = isOpen && Settings.SHORTS_AMBIENT_MODE.get();
         handler.removeCallbacks(tickRunnable);
         resetLastBars = true;
