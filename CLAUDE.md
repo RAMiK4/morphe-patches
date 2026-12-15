@@ -150,6 +150,9 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   `Color.alpha(getColor())` alfa ile çarpıldığı için 255 değil, gizlenmiyordu. Düzeltme (`1d41fe9f1`): taban renk alfa 255'e
   geçici çekilerek okunuyor, scrim `setColor(TRANSPARENT)` ile gizleniyor (alfa ayarı artık geri getiremiyor). Test run 49519117629.
   Gri kart gövdeleri (metadata altı) ayrı: upstream RenderNext (`8c62f4886`) şüphesi, bu işle ilgisiz.
+- **Kullanıcı onayı** (run 49519117629): şerit ve yorum kayması düzeldi, log'da scrim alanları saydam. **İki PR dalı** (probe yok,
+  upstream `dev` `a3fedf4ee`): `fix/shorts-ambient-mode-tab-switch` (`6353332f9`, Closes 6461) ve
+  `fix/interface-ambient-colors-top-bar-scrim` (`9f45101f7`). PR bağlantıları kullanıcıya verildi; açılınca numaralar buraya yazılır.
 
 ### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (upstream PR 6402 açık)
 
