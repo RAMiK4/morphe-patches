@@ -130,7 +130,7 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-15: Shorts ambient mode sekme değişince kalıyor, yorumlarda kayıyor (upstream issue 6461)
+### 2026-12-15: Shorts ambient mode sekme değişince kalıyor, yorumlarda kayıyor (issue 6461, upstream PR 6478 ve 6479 açık)
 
 - **Bildirim:** issue 6461 (Shorts'tan başka sekmeye geçince ışık kalıyor; Ana sayfada durum çubuğu ve çip satırı mavi) +
   kullanıcının bulgusu: Shorts yorumları açıkken video küçülüyor, ışık yorum panelinin arka planına taşıyor, sürüklerken eski
@@ -152,7 +152,9 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   Gri kart gövdeleri (metadata altı) ayrı: upstream RenderNext (`8c62f4886`) şüphesi, bu işle ilgisiz.
 - **Kullanıcı onayı** (run 49519117629): şerit ve yorum kayması düzeldi, log'da scrim alanları saydam. **İki PR dalı** (probe yok,
   upstream `dev` `a3fedf4ee`): `fix/shorts-ambient-mode-tab-switch` (`6353332f9`, Closes 6461) ve
-  `fix/interface-ambient-colors-top-bar-scrim` (`9f45101f7`). PR bağlantıları kullanıcıya verildi; açılınca numaralar buraya yazılır.
+  `fix/interface-ambient-colors-top-bar-scrim` (`9f45101f7`). **Upstream PR 6478** (Shorts, dal `fix/shorts-ambient-mode-tab-switch`) ve **6479** (üst çubuk
+  scrim'i, dal `fix/interface-ambient-colors-top-bar-scrim`) açıldı; bakımcı incelemesi bekleniyor. Dallara bakımcı push ederse
+  yerel commit'ten önce `origin`'den çekilir. Test dalı `claude/youthful-fermat-8ka392` probe'lu geçmiş olarak duruyor.
 
 ### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (upstream PR 6402 açık)
 
