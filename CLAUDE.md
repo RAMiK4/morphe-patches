@@ -139,7 +139,11 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   `setOpen(false)` (SHORTS'a dönünce, oynatıcı hâlâ açıksa yeniden açılıyor); ışık yalnız video tam boyunda görünürken
   (`videoShown`: bağlı, gösteriliyor, yüksekliği tam yüksekliğin %90'ı+); panel kapanınca ışık yeniden soluyor. Video her
   kaydığında tüm sarılı görünümler yeniden çiziliyor (eskiden yalnız çubuk oranı varken). `getWindowRect` ata ölçeklerini hesaba katıyor.
-  Test: yt-morphe run 49508033200 (publish kapalı, `test-build`), kullanıcı onayı bekleniyor.
+  Test: yt-morphe run 49508033200 (publish kapalı, `test-build`). Kullanıcı: yorumlardaki kayma düzeldi.
+- **Kalan:** Shorts'tan Ana sayfaya dönünce durum çubuğu, çipler ve kart araları parlıyor, logolu satır siyah (2026-12-12'deki açık
+  "ana sayfa bandı" ile aynı görünüyor, Interface ambient colors). Log'da Shorts kapanması artık hemen geliyor. Teşhis için ayrı
+  `test: Top bar probe` commit'i (`2270a0654`, TopBarProbe + `Shorts ambient setOpen` logu; PR'dan önce çıkarılır),
+  test run 49512659712. Probe'lu log bekleniyor.
 
 ### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (upstream PR 6402 açık)
 
