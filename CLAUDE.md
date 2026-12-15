@@ -143,7 +143,13 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
 - **Kalan:** Shorts'tan Ana sayfaya dönünce durum çubuğu, çipler ve kart araları parlıyor, logolu satır siyah (2026-12-12'deki açık
   "ana sayfa bandı" ile aynı görünüyor, Interface ambient colors). Log'da Shorts kapanması artık hemen geliyor. Teşhis için ayrı
   `test: Top bar probe` commit'i (`2270a0654`, TopBarProbe + `Shorts ambient setOpen` logu; PR'dan önce çıkarılır),
-  test run 49512659712. Probe'lu log bekleniyor.
+  test run 49512659712.
+- **Probe sonucu:** şerit anında `toolbar_container`'ın drawable alanları (`h`, `i`; collapsing toolbar content/status bar scrim)
+  Shorts'un `ScrimLight`'larıyla sarılı, `h` alfa 1. `hideStatusBarScrims` sayfa rengindeki scrim'i `setAlpha(0)` ile gizliyordu;
+  uygulama scrim'i soldururken alfayı yeniden ayarlıyor (kaydırınca da, 12-12'deki "aşağı kaydırıp dönünce" bandı), yeniden kontrolde
+  `Color.alpha(getColor())` alfa ile çarpıldığı için 255 değil, gizlenmiyordu. Düzeltme (`1d41fe9f1`): taban renk alfa 255'e
+  geçici çekilerek okunuyor, scrim `setColor(TRANSPARENT)` ile gizleniyor (alfa ayarı artık geri getiremiyor). Test run 49519117629.
+  Gri kart gövdeleri (metadata altı) ayrı: upstream RenderNext (`8c62f4886`) şüphesi, bu işle ilgisiz.
 
 ### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (upstream PR 6402 açık)
 
