@@ -130,6 +130,17 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
+### 2026-12-15: Shorts ambient mode sekme değişince kalıyor, yorumlarda kayıyor (upstream issue 6461)
+
+- **Bildirim:** issue 6461 (Shorts'tan başka sekmeye geçince ışık kalıyor; Ana sayfada durum çubuğu ve çip satırı mavi) +
+  kullanıcının bulgusu: Shorts yorumları açıkken video küçülüyor, ışık yorum panelinin arka planına taşıyor, sürüklerken eski
+  konumla çiziliyor. Log'da ambient satırı yok; `ShortsPlayerState` false sekme değiştikten epey sonra geliyor.
+- **Düzeltme (dal `claude/youthful-fermat-8ka392`, `a2800ed7d`, upstream `dev` `59dbd8aba`):** SHORTS dışı sekmeye geçince
+  `setOpen(false)` (SHORTS'a dönünce, oynatıcı hâlâ açıksa yeniden açılıyor); ışık yalnız video tam boyunda görünürken
+  (`videoShown`: bağlı, gösteriliyor, yüksekliği tam yüksekliğin %90'ı+); panel kapanınca ışık yeniden soluyor. Video her
+  kaydığında tüm sarılı görünümler yeniden çiziliyor (eskiden yalnız çubuk oranı varken). `getWindowRect` ata ölçeklerini hesaba katıyor.
+  Test: yt-morphe run 49508033200 (publish kapalı, `test-build`), kullanıcı onayı bekleniyor.
+
 ### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (upstream PR 6402 açık)
 
 - **İstek:** oynatıcı aksiyon çubuğunda, beğeni düğmesinden önce, sol kenarda play ikonlu izlenme sayısı.
