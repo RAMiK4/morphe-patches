@@ -35,7 +35,8 @@ import app.morphe.extension.shared.ui.Dim;
  * save, share and more buttons, and the pill of more videos.
  * <p>
  * The bar is drawn by Litho, which draws the dark pills itself, so the blur of the video and the sheen and
- * rim of the glass are drawn in the overlay of the bar, over each group of buttons that sit side by side.
+ * rim of the glass are drawn as the background of the bar, below the pills and the buttons, behind each group
+ * of buttons that sit side by side.
  */
 @RequiresApi(Build.VERSION_CODES.S)
 public final class GlassQuickActionsBar {
@@ -45,7 +46,8 @@ public final class GlassQuickActionsBar {
 
     private static WeakReference<View> hostRef = new WeakReference<>(null);
     @Nullable
-    private static PillsOverlay overlay;
+    private static PillsBackground background;
+    private static boolean loggedOwnBackground;
 
     /**
      * Styles the bar on each frame, as the bar is inflated after the player controls and its
@@ -75,25 +77,37 @@ public final class GlassQuickActionsBar {
             return;
         }
 
-        PillsOverlay pills = overlay;
+        PillsBackground pills = background;
         if (pills == null || hostRef.get() != host) {
             if (pills != null) pills.detach();
-            pills = new PillsOverlay(host);
-            host.getOverlay().add(pills);
-            overlay = pills;
+            Drawable current = host.getBackground();
+            if (current != null && !(current instanceof PillsBackground)) {
+                if (!loggedOwnBackground) {
+                    loggedOwnBackground = true;
+                    Logger.printDebug(() -> "Quick actions bar has a background: " + current);
+                }
+                return;
+            }
+            pills = new PillsBackground(host);
+            host.setBackground(pills);
+            background = pills;
             hostRef = new WeakReference<>(host);
+        } else if (host.getBackground() != pills) {
+            // The background was replaced.
+            if (host.getBackground() != null) return;
+            host.setBackground(pills);
         }
         pills.update();
     }
 
-    private static final class PillsOverlay extends Drawable {
+    private static final class PillsBackground extends Drawable {
         private final WeakReference<ViewGroup> hostRef;
         private final List<Rect> pills = new ArrayList<>();
         private final List<GlassSurface> surfaces = new ArrayList<>();
         private final List<Rect> scratch = new ArrayList<>();
         private int alpha = 255;
 
-        PillsOverlay(ViewGroup host) {
+        PillsBackground(ViewGroup host) {
             hostRef = new WeakReference<>(host);
         }
 
@@ -134,11 +148,10 @@ public final class GlassQuickActionsBar {
             while (pills.size() > count) pills.remove(pills.size() - 1);
             for (int i = 0; i < count; i++) pills.get(i).set(scratch.get(i));
             while (surfaces.size() < count) {
-                surfaces.add(new GlassSurface(view -> hostRef.get() == view, Color.TRANSPARENT));
+                surfaces.add(new GlassSurface(view -> view.getBackground() == this, Color.TRANSPARENT));
             }
             while (surfaces.size() > count) surfaces.remove(surfaces.size() - 1).release();
 
-            setBounds(0, 0, host.getWidth(), host.getHeight());
             invalidateSelf();
         }
 
@@ -146,7 +159,7 @@ public final class GlassQuickActionsBar {
             for (GlassSurface surface : surfaces) surface.release();
             surfaces.clear();
             ViewGroup host = hostRef.get();
-            if (host != null) host.getOverlay().remove(this);
+            if (host != null && host.getBackground() == this) host.setBackground(null);
         }
 
         @Override

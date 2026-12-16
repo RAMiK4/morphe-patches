@@ -67,15 +67,19 @@ final class GlassSurface {
 
     @Nullable
     private Drawable windowBlur;
-    private WeakReference<View> blurViewRef = new WeakReference<>(null);
     private final Rect blurBounds = new Rect();
     private float blurCornerRadius = -1;
     private int blurAlpha = -1;
     /** Opacity of the drawable that draws this glass. */
     private int drawableAlpha = 255;
+
+    /** The view the glass is drawn on, watched before each frame while it shows the glass. */
+    private WeakReference<View> viewRef = new WeakReference<>(null);
     @Nullable
-    private ViewTreeObserver alphaObserver;
-    private final ViewTreeObserver.OnPreDrawListener alphaListener = this::updateBlurAlpha;
+    private ViewTreeObserver observer;
+    private final ViewTreeObserver.OnPreDrawListener preDrawListener = this::onPreDraw;
+    /** If the window blur was on when the glass was last drawn. */
+    private boolean blurEnabled;
 
     /**
      * @param tintColor Color over the blurred video, or transparent if the app draws its own.
@@ -100,7 +104,10 @@ final class GlassSurface {
         if (shape.isEmpty()) return;
         drawableAlpha = alpha;
 
-        drawWindowBlur(canvas, view, bounds, cornerRadius);
+        if (view != null && view.isAttachedToWindow()) {
+            watch(view);
+            drawWindowBlur(canvas, view, bounds, cornerRadius);
+        }
 
         if (shape.top != sheenTop || shape.bottom != sheenBottom) {
             sheenTop = shape.top;
@@ -128,26 +135,22 @@ final class GlassSurface {
         }
     }
 
-    private void drawWindowBlur(Canvas canvas, @Nullable View view, Rect bounds, float cornerRadius) {
-        if (!canvas.isHardwareAccelerated()) return;
-        if (view == null || !view.isAttachedToWindow()) return;
-        if (!isWindowBlurEnabled(view)) return;
+    private void drawWindowBlur(Canvas canvas, View view, Rect bounds, float cornerRadius) {
+        blurEnabled = isWindowBlurEnabled(view);
+        if (!canvas.isHardwareAccelerated() || !blurEnabled) return;
 
         Drawable blur = windowBlur;
-        if (blur == null || blurViewRef.get() != view) {
-            release();
+        if (blur == null) {
             blur = BlurRegion.create(view);
             if (blur == null) return;
             BlurRegion.setBlurRadius(blur, Dim.dp(BLUR_RADIUS_DP));
             windowBlur = blur;
-            blurViewRef = new WeakReference<>(view);
-            ViewTreeObserver observer = view.getViewTreeObserver();
-            observer.addOnPreDrawListener(alphaListener);
-            alphaObserver = observer;
-            blurAlpha = shownAlpha(view);
-            blur.setAlpha(blurAlpha);
         }
 
+        // The blur is drawn only while it is shown, so the view is drawn again when it shows,
+        // see onPreDraw().
+        blurAlpha = shownAlpha(view);
+        blur.setAlpha(blurAlpha);
         if (blurCornerRadius != cornerRadius) {
             blurCornerRadius = cornerRadius;
             BlurRegion.setCornerRadii(blur, cornerRadius, cornerRadius, cornerRadius, cornerRadius);
@@ -157,6 +160,15 @@ final class GlassSurface {
             blur.setBounds(blurBounds);
         }
         blur.draw(canvas);
+    }
+
+    private void watch(View view) {
+        if (viewRef.get() == view && observer != null && observer.isAlive()) return;
+        release();
+        viewRef = new WeakReference<>(view);
+        ViewTreeObserver treeObserver = view.getViewTreeObserver();
+        treeObserver.addOnPreDrawListener(preDrawListener);
+        observer = treeObserver;
     }
 
     private static boolean isWindowBlurEnabled(View view) {
@@ -181,33 +193,51 @@ final class GlassSurface {
         return Math.round(Math.max(0, Math.min(1, alpha)) * 255);
     }
 
-    private boolean updateBlurAlpha() {
+    /**
+     * The window blur does not follow the fading of the views, and a blur drawn while hidden is not
+     * drawn at all. So before each frame, the blur follows the opacity of the view, and the view is drawn
+     * again when the blur shows or hides, or when the system turns the window blur on or off.
+     */
+    private boolean onPreDraw() {
         try {
-            View view = blurViewRef.get();
-            Drawable blur = windowBlur;
-            if (view == null || blur == null || !view.isAttachedToWindow() || !owner.showsGlass(view)) {
+            View view = viewRef.get();
+            if (view == null || !view.isAttachedToWindow() || !owner.showsGlass(view)) {
                 release();
                 return true;
             }
+
+            final boolean enabled = isWindowBlurEnabled(view);
+            if (enabled != blurEnabled) {
+                blurEnabled = enabled;
+                Logger.printDebug(() -> "Player glass window blur " + (enabled ? "on" : "off"));
+                view.invalidate();
+                return true;
+            }
+
+            Drawable blur = windowBlur;
+            if (blur == null || blurAlpha < 0) return true;
             final int alpha = shownAlpha(view);
-            if (alpha != blurAlpha) {
-                blurAlpha = alpha;
-                blur.setAlpha(alpha);
+            if (alpha == blurAlpha) return true;
+            final boolean shownChanged = (alpha == 0) != (blurAlpha == 0);
+            blurAlpha = alpha;
+            blur.setAlpha(alpha);
+            if (shownChanged) {
+                view.invalidate();
             }
         } catch (Exception ex) {
-            Logger.printException(() -> "updateBlurAlpha failure", ex);
+            Logger.printException(() -> "onPreDraw failure", ex);
         }
         return true;
     }
 
     void release() {
-        ViewTreeObserver observer = alphaObserver;
-        alphaObserver = null;
-        if (observer != null && observer.isAlive()) {
-            observer.removeOnPreDrawListener(alphaListener);
+        ViewTreeObserver treeObserver = observer;
+        observer = null;
+        if (treeObserver != null && treeObserver.isAlive()) {
+            treeObserver.removeOnPreDrawListener(preDrawListener);
         }
+        viewRef = new WeakReference<>(null);
         windowBlur = null;
-        blurViewRef = new WeakReference<>(null);
         blurBounds.setEmpty();
         blurCornerRadius = -1;
         blurAlpha = -1;
