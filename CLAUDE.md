@@ -144,7 +144,7 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   İstek başarısızsa hücre gizleniyor. Test: yt-morphe run 49801508494 (`morphe=...@claude/laughing-dirac-pu704a`, publish kapalı).
 - **Kullanıcı testi (run 49801508494):** genel olarak sorunsuz, log temiz (istek hatası yok). İkon kalp ve yorum ikonlarından küçüktü:
   üçgen 24 ızgarada 7.5–20.5 × 4.5–19.5'ten 6–21 × 3.5–20.5'e büyütüldü (`8e62af787`). Test: run 49857517213.
-- **Kullanıcı ikon boyutunu onayladı.** PR dalı `feat/shorts-view-count` (`59de652d2`, tek commit, upstream `dev` `806bfade6`);
+- **Kullanıcı ikon boyutunu onayladı.** PR dalı `feat/shorts-view-count` (`0c30f208f`, başlık "Show the view count of Shorts", açıklama sade, tek commit, upstream `dev` `806bfade6`);
   temizlikte değişiklik gerekmedi (debug logu eklenmedi). PR dalıyla test: run 49862628510 başarılı. Eklerli (mod) test derlemesi
   yapılamadı: yt-morphe'de mod derlemesi RLX Patches deposundan, `morphe` girdisi yalnız resmi yamalar. PR bağlantısı verildi;
   açılınca numara buraya yazılır. Dala bakımcı push ederse yerel commit'ten önce `origin`'den çekilir.
