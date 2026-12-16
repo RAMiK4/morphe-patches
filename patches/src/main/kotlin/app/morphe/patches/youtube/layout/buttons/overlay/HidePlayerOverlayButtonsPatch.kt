@@ -44,7 +44,7 @@ private const val EXTENSION_CLASS =
 val hidePlayerOverlayButtonsPatch = patch(
     name = "Hide player overlay buttons",
     description = "Adds options to hide the player Cast, Autoplay, Captions, Previous & Next buttons, " +
-            "and to hide or change the opacity of the player control buttons background.",
+            "and to hide, change the opacity of, or apply a glass effect to the player control buttons background.",
 ) {
     dependsOn(
         sharedExtensionPatch,
@@ -64,6 +64,7 @@ val hidePlayerOverlayButtonsPatch = patch(
                 SwitchPreference("morphe_hide_collapse_button"),
                 SwitchPreference("morphe_hide_fullscreen_button"),
                 SwitchPreference("morphe_hide_player_control_buttons_background", summary = true),
+                SwitchPreference("morphe_glass_player_control_buttons_background", summary = true),
                 SwitchPreference("morphe_hide_player_previous_next_buttons", titleKey = "morphe_hide_previous_next_buttons_title"),
                 SwitchPreference("morphe_hide_settings_button"),
             ),

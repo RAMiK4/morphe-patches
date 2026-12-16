@@ -13,11 +13,13 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.DrawableWrapper;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
+import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
 
+import androidx.annotation.ChecksSdkIntAtLeast;
 import androidx.annotation.Nullable;
 
 import java.lang.ref.WeakReference;
@@ -29,6 +31,7 @@ import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.preference.SeekBarPreference;
 import app.morphe.extension.youtube.settings.Settings;
+import app.morphe.extension.youtube.videoplayer.GlassButtonBackground;
 
 @SuppressWarnings("unused")
 public final class HidePlayerOverlayButtonsPatch {
@@ -51,6 +54,14 @@ public final class HidePlayerOverlayButtonsPatch {
     private static final boolean CONTROL_BUTTONS_BACKGROUND_OPACITY_CHANGED =
             CONTROL_BUTTONS_BACKGROUND_OPACITY
                     != Settings.PLAYER_CONTROL_BUTTONS_BACKGROUND_OPACITY.defaultValue;
+
+    /**
+     * The backgrounds are frosted glass, tinted with the opacity of the backgrounds.
+     */
+    @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
+    private static final boolean GLASS_CONTROL_BUTTONS_BACKGROUND = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            && Settings.GLASS_PLAYER_CONTROL_BUTTONS_BACKGROUND.get()
+            && !Settings.HIDE_PLAYER_CONTROL_BUTTONS_BACKGROUND.get();
 
     /**
      * Injection point.
@@ -194,7 +205,7 @@ public final class HidePlayerOverlayButtonsPatch {
             if (Settings.HIDE_PLAYER_CONTROL_BUTTONS_BACKGROUND.get()) {
                 forEachImageViewRecursive(rootView, imageView -> imageView.setBackground(null));
                 stylePillBackgrounds(rootView);
-            } else if (CONTROL_BUTTONS_BACKGROUND_OPACITY_CHANGED) {
+            } else if (CONTROL_BUTTONS_BACKGROUND_OPACITY_CHANGED || GLASS_CONTROL_BUTTONS_BACKGROUND) {
                 forEachImageViewRecursive(rootView, imageView -> {
                     Drawable background = imageView.getBackground();
                     if (background != null) {
@@ -313,9 +324,14 @@ public final class HidePlayerOverlayButtonsPatch {
      * Also used for the bottom overlay buttons, which copy their background from the
      * fullscreen button instead of declaring one in a layout.
      *
-     * @return the drawable to use, unchanged if the opacity is left at the app default.
+     * @return the drawable to use, unchanged if the opacity is left at the app default and the glass is off.
      */
     public static Drawable applyControlButtonsBackgroundOpacity(Drawable background) {
+        if (GLASS_CONTROL_BUTTONS_BACKGROUND) {
+            return GlassButtonBackground.wrap(background,
+                    Color.argb(CONTROL_BUTTONS_BACKGROUND_OPACITY * 255 / 100, 0, 0, 0));
+        }
+
         if (CONTROL_BUTTONS_BACKGROUND_OPACITY_CHANGED
                 && !Settings.HIDE_PLAYER_CONTROL_BUTTONS_BACKGROUND.get()) {
             // Mutate so the color does not leak into the same drawable used elsewhere.
