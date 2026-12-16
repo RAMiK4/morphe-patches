@@ -130,7 +130,20 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-15: Shorts ambient mode sekme değişince kalıyor, yorumlarda kayıyor (issue 6461, upstream PR 6478 ve 6479 açık)
+### 2026-12-16: Shorts oynatıcıda izlenme sayısı (devam ediyor)
+
+- **İstek:** Shorts oynatıcıda beğeni düğmesinin hemen üstünde, içi boş play ikonu ve altında K/M kısaltmalı izlenme sayısı;
+  ikon diğer düğme ikonlarıyla uyumlu, ayar varsayılan açık.
+- **Dal `claude/laughing-dirac-pu704a`** (`9fc796540`, tek commit, upstream `dev` `2b09d0ec6`; 6376, 6402, 6478, 6479 orada birleşmiş).
+  Ayrı yama değil, "Shorts action buttons" sütununa (Clear Screen/İndir düğmelerinin altı, beğeninin üstü) eklenen hücre; ayar
+  `morphe_shorts_view_count` (Shorts oynatıcı ekranı, varsayılan açık). Sayı `VideoDetailsRequest` (`/player` `videoDetails.viewCount`),
+  biçim `ReturnYouTubeDislike.formatLikeCount`. İkon çizilmiş (24 ızgarada 2 birim çizgili, yuvarlak köşeli üçgen). Etiket gizleme
+  açıkken de sayı gösteriliyor.
+- **Overlay–Short eşleşmesi:** her sayfanın overlay'i ayrı; bir overlay tam görünürken yüklenen Short onun sayılıyor (aynı Short başka,
+  hâlâ bağlı bir overlay'e ait değilse); eylem düğmeleri (kimlik + açıklama) değişince eşleşme siliniyor, hücre yalnız ikonla bekliyor.
+  İstek başarısızsa hücre gizleniyor. Test: yt-morphe run 49801508494 (`morphe=...@claude/laughing-dirac-pu704a`, publish kapalı).
+
+### 2026-12-15: Shorts ambient mode sekme değişince kalıyor, yorumlarda kayıyor (issue 6461, upstream PR 6478 ve 6479 birleşti)
 
 - **Bildirim:** issue 6461 (Shorts'tan başka sekmeye geçince ışık kalıyor; Ana sayfada durum çubuğu ve çip satırı mavi) +
   kullanıcının bulgusu: Shorts yorumları açıkken video küçülüyor, ışık yorum panelinin arka planına taşıyor, sürüklerken eski
@@ -156,7 +169,7 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   scrim'i, dal `fix/interface-ambient-colors-top-bar-scrim`) açıldı; bakımcı incelemesi bekleniyor. Dallara bakımcı push ederse
   yerel commit'ten önce `origin`'den çekilir. Test dalı `claude/youthful-fermat-8ka392` probe'lu geçmiş olarak duruyor.
 
-### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (upstream PR 6402 açık)
+### 2026-12-13: YouTube Music oynatıcıda izlenme sayısı (upstream PR 6402 birleşti)
 
 - **İstek:** oynatıcı aksiyon çubuğunda, beğeni düğmesinden önce, sol kenarda play ikonlu izlenme sayısı.
 - **Dal `claude/relaxed-carson-lc5dak`** (`bfedbc3fb`, tek commit, upstream `dev` `cd870bc64`). Yeni yama "Player view count",
@@ -204,7 +217,7 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   Test: run 49198401790, kullanıcı onayladı. **Upstream PR 6402** açıldı (dal `feat/music-player-view-count`, `8193ca967`);
   bakımcı incelemesi bekleniyor. Dala bakımcı push ederse yerel commit'ten önce `origin`'den çekilir, force-push yapılmaz.
 
-### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 açık)
+### 2026-12-13: Shorts durum çubuğu üst karartmayla kaynaşmıyor (issue 6318, upstream PR 6376 birleşti)
 
 - **Bildirim:** issue 6318 kullanıcısı PR 6338'den sonra da sorunun sürdüğünü söyledi (ekran görüntüsü + log, 1080x2414,
   durum çubuğu 121 px, eski hedef düzeni: video üst çubuğun altında, y=226).
