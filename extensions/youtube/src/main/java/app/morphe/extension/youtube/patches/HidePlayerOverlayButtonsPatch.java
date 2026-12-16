@@ -32,6 +32,7 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.preference.SeekBarPreference;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.videoplayer.GlassButtonBackground;
+import app.morphe.extension.youtube.videoplayer.GlassQuickActionsBar;
 
 @SuppressWarnings("unused")
 public final class HidePlayerOverlayButtonsPatch {
@@ -215,6 +216,9 @@ public final class HidePlayerOverlayButtonsPatch {
                 });
 
                 stylePillBackgrounds(rootView);
+                if (GLASS_CONTROL_BUTTONS_BACKGROUND) {
+                    GlassQuickActionsBar.attach(rootView);
+                }
             }
         } catch (Exception ex) {
             Logger.printException(() -> "styleControlButtonsBackground failure", ex);

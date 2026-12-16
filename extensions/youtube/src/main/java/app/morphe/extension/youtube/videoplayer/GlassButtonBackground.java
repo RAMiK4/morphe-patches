@@ -8,57 +8,33 @@
 package app.morphe.extension.youtube.videoplayer;
 
 import android.content.res.ColorStateList;
-import android.content.res.Resources;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.LinearGradient;
 import android.graphics.Outline;
-import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
-import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.DrawableWrapper;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.view.View;
-import android.view.ViewParent;
-import android.view.ViewTreeObserver;
-import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
-import java.lang.ref.WeakReference;
-
 import app.morphe.extension.shared.Logger;
-import app.morphe.extension.shared.patches.glassmenus.BlurRegion;
-import app.morphe.extension.shared.ui.Dim;
 
 /**
  * Background of a player control button or pill, drawn as frosted glass like the glass navigation bar,
  * the glass menus and the glass thumbnail badges.
  * <p>
  * The video is a surface below the window, so the window blur of Android blurs the video behind the button,
- * within its shape. Over the blur are a dark tint, a sheen at the top and a light rim. If the window blur
- * is off, such as with battery saver, only the tint, the sheen and the rim are drawn.
- * <p>
- * The background of the app is kept only for its shape and padding, and is not drawn. The window blur
- * is not faded with the views, so it follows the opacity of the button and its parents before each frame,
- * which is how the player fades its controls in and out.
+ * within its shape. The background of the app is kept only for its shape and padding, and is not drawn.
  */
 @RequiresApi(Build.VERSION_CODES.S)
 public final class GlassButtonBackground extends DrawableWrapper {
-
-    private static final float BLUR_RADIUS_DP = 8;
-    private static final int SHEEN_TOP_COLOR = 0x14FFFFFF;
-    private static final int RIM_COLOR = 0x33FFFFFF;
-    private static final float RIM_WIDTH_DP = 0.7f;
-    /** Shown over the glass while the button is pressed, instead of the ripple of the app. */
-    private static final int PRESSED_COLOR = 0x26FFFFFF;
 
     /**
      * @param background The background of the app, which gives the shape.
@@ -92,42 +68,21 @@ public final class GlassButtonBackground extends DrawableWrapper {
     }
 
     private final GlassState state;
-    private final Paint tintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint sheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint pressedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final GlassSurface glass;
     private final Outline outline = new Outline();
     private final Rect shapeBounds = new Rect();
-    private final RectF shape = new RectF();
     private float cornerRadius;
-    private float sheenTop = Float.NaN;
-    private float sheenBottom = Float.NaN;
     private boolean pressed;
-
-    /** Window blur behind the shape, created for the view the drawable is the background of. */
-    @Nullable
-    private Drawable windowBlur;
-    private WeakReference<View> blurOwnerRef = new WeakReference<>(null);
-    private final Rect blurBounds = new Rect();
-    private float blurCornerRadius = -1;
-    private int blurAlpha = -1;
-    @Nullable
-    private ViewTreeObserver alphaObserver;
-    private final ViewTreeObserver.OnPreDrawListener alphaListener = this::updateBlurAlpha;
 
     private GlassButtonBackground(@Nullable Drawable background, int tintColor) {
         super(background);
         state = new GlassState(background == null ? null : background.getConstantState(), tintColor);
-        tintPaint.setColor(tintColor);
-        rimPaint.setStyle(Paint.Style.STROKE);
-        rimPaint.setColor(RIM_COLOR);
-        rimPaint.setStrokeWidth(RIM_WIDTH_DP * Resources.getSystem().getDisplayMetrics().density);
-        pressedPaint.setColor(PRESSED_COLOR);
+        glass = new GlassSurface(view -> view.getBackground() == this, tintColor);
     }
 
     /**
-     * Sets {@link #shape} to the shape of the background of the app: a circle or a pill, inset as the app
-     * insets it.
+     * Sets {@link #shapeBounds} and {@link #cornerRadius} to the shape of the background of the app:
+     * a circle or a pill, inset as the app insets it.
      */
     private void updateShape() {
         Drawable background = getDrawable();
@@ -146,129 +101,17 @@ public final class GlassButtonBackground extends DrawableWrapper {
         } else {
             cornerRadius = Math.min(shapeBounds.width(), shapeBounds.height()) / 2f;
         }
-        shape.set(shapeBounds);
     }
 
     @Override
     public void draw(@NonNull Canvas canvas) {
         try {
             updateShape();
-            if (shape.isEmpty()) return;
-
-            final int alpha = getAlpha();
-            drawWindowBlur(canvas);
-
-            if (shape.top != sheenTop || shape.bottom != sheenBottom) {
-                sheenTop = shape.top;
-                sheenBottom = shape.bottom;
-                sheenPaint.setShader(new LinearGradient(0, shape.top, 0, shape.centerY(),
-                        SHEEN_TOP_COLOR, Color.TRANSPARENT, Shader.TileMode.CLAMP));
-            }
-            tintPaint.setAlpha(Color.alpha(state.tintColor) * alpha / 255);
-            sheenPaint.setAlpha(alpha);
-            rimPaint.setAlpha(Color.alpha(RIM_COLOR) * alpha / 255);
-
-            canvas.drawRoundRect(shape, cornerRadius, cornerRadius, tintPaint);
-            canvas.drawRoundRect(shape, cornerRadius, cornerRadius, sheenPaint);
-            final float rimInset = rimPaint.getStrokeWidth() / 2;
-            shape.inset(rimInset, rimInset);
-            final float rimRadius = Math.max(0, cornerRadius - rimInset);
-            canvas.drawRoundRect(shape, rimRadius, rimRadius, rimPaint);
-            shape.inset(-rimInset, -rimInset);
-
-            if (pressed) {
-                pressedPaint.setAlpha(Color.alpha(PRESSED_COLOR) * alpha / 255);
-                canvas.drawRoundRect(shape, cornerRadius, cornerRadius, pressedPaint);
-            }
+            View view = getCallback() instanceof View owner ? owner : null;
+            glass.draw(canvas, view, shapeBounds, cornerRadius, getAlpha(), pressed);
         } catch (Exception ex) {
             Logger.printException(() -> "draw failure", ex);
         }
-    }
-
-    private void drawWindowBlur(Canvas canvas) {
-        if (!canvas.isHardwareAccelerated()) return;
-        if (!(getCallback() instanceof View owner) || !owner.isAttachedToWindow()) return;
-        if (!isWindowBlurEnabled(owner)) return;
-
-        Drawable blur = windowBlur;
-        if (blur == null || blurOwnerRef.get() != owner) {
-            releaseBlur();
-            blur = BlurRegion.create(owner);
-            if (blur == null) return;
-            BlurRegion.setBlurRadius(blur, Dim.dp(BLUR_RADIUS_DP));
-            windowBlur = blur;
-            blurOwnerRef = new WeakReference<>(owner);
-            ViewTreeObserver observer = owner.getViewTreeObserver();
-            observer.addOnPreDrawListener(alphaListener);
-            alphaObserver = observer;
-            blurAlpha = shownAlpha(owner);
-            blur.setAlpha(blurAlpha);
-        }
-
-        if (blurCornerRadius != cornerRadius) {
-            blurCornerRadius = cornerRadius;
-            BlurRegion.setCornerRadii(blur, cornerRadius, cornerRadius, cornerRadius, cornerRadius);
-        }
-        if (!blurBounds.equals(shapeBounds)) {
-            blurBounds.set(shapeBounds);
-            blur.setBounds(blurBounds);
-        }
-        blur.draw(canvas);
-    }
-
-    private static boolean isWindowBlurEnabled(View view) {
-        if (BlurRegion.isSamsungWindowBlurSupported()) return true;
-        WindowManager manager = view.getContext().getSystemService(WindowManager.class);
-        return manager != null && manager.isCrossWindowBlurEnabled();
-    }
-
-    /**
-     * @return The opacity the button is shown with, from 0 to 255: its own and that of its parents,
-     *         which the player changes to fade the controls in and out.
-     */
-    private int shownAlpha(View view) {
-        float alpha = getAlpha() / 255f;
-        View current = view;
-        while (true) {
-            if (current.getVisibility() != View.VISIBLE) return 0;
-            alpha *= current.getAlpha();
-            ViewParent parent = current.getParent();
-            if (!(parent instanceof View parentView)) break;
-            current = parentView;
-        }
-        return Math.round(Math.max(0, Math.min(1, alpha)) * 255);
-    }
-
-    private boolean updateBlurAlpha() {
-        try {
-            View owner = blurOwnerRef.get();
-            Drawable blur = windowBlur;
-            if (owner == null || blur == null || owner.getBackground() != this || !owner.isAttachedToWindow()) {
-                releaseBlur();
-                return true;
-            }
-            final int alpha = shownAlpha(owner);
-            if (alpha != blurAlpha) {
-                blurAlpha = alpha;
-                blur.setAlpha(alpha);
-            }
-        } catch (Exception ex) {
-            Logger.printException(() -> "updateBlurAlpha failure", ex);
-        }
-        return true;
-    }
-
-    private void releaseBlur() {
-        ViewTreeObserver observer = alphaObserver;
-        alphaObserver = null;
-        if (observer != null && observer.isAlive()) {
-            observer.removeOnPreDrawListener(alphaListener);
-        }
-        windowBlur = null;
-        blurOwnerRef = new WeakReference<>(null);
-        blurBounds.setEmpty();
-        blurCornerRadius = -1;
-        blurAlpha = -1;
     }
 
     @Override
