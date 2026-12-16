@@ -457,10 +457,11 @@ public final class ShortsActionButtonsPatch {
         /** The icons of the action buttons are drawn on a grid of this size. */
         private static final float GRID = 24;
         private static final float STROKE = 2;
-        private static final float LEFT = 7.5f;
-        private static final float RIGHT = 20.5f;
-        private static final float TOP = 4.5f;
-        private static final float BOTTOM = 19.5f;
+        /** About as high as the heart of the like button and the bubble of the comments button. */
+        private static final float LEFT = 6f;
+        private static final float RIGHT = 21f;
+        private static final float TOP = 3.5f;
+        private static final float BOTTOM = 20.5f;
 
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
