@@ -130,7 +130,7 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-16: Shorts oynatıcıda izlenme sayısı (devam ediyor)
+### 2026-12-16: Shorts oynatıcıda izlenme sayısı (PR hazır, kullanıcı açacak)
 
 - **İstek:** Shorts oynatıcıda beğeni düğmesinin hemen üstünde, içi boş play ikonu ve altında K/M kısaltmalı izlenme sayısı;
   ikon diğer düğme ikonlarıyla uyumlu, ayar varsayılan açık.
@@ -144,6 +144,10 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   İstek başarısızsa hücre gizleniyor. Test: yt-morphe run 49801508494 (`morphe=...@claude/laughing-dirac-pu704a`, publish kapalı).
 - **Kullanıcı testi (run 49801508494):** genel olarak sorunsuz, log temiz (istek hatası yok). İkon kalp ve yorum ikonlarından küçüktü:
   üçgen 24 ızgarada 7.5–20.5 × 4.5–19.5'ten 6–21 × 3.5–20.5'e büyütüldü (`8e62af787`). Test: run 49857517213.
+- **Kullanıcı ikon boyutunu onayladı.** PR dalı `feat/shorts-view-count` (`59de652d2`, tek commit, upstream `dev` `806bfade6`);
+  temizlikte değişiklik gerekmedi (debug logu eklenmedi). PR dalıyla test: run 49862628510 başarılı. Eklerli (mod) test derlemesi
+  yapılamadı: yt-morphe'de mod derlemesi RLX Patches deposundan, `morphe` girdisi yalnız resmi yamalar. PR bağlantısı verildi;
+  açılınca numara buraya yazılır. Dala bakımcı push ederse yerel commit'ten önce `origin`'den çekilir.
 
 ### 2026-12-15: Shorts ambient mode sekme değişince kalıyor, yorumlarda kayıyor (issue 6461, upstream PR 6478 ve 6479 birleşti)
 
