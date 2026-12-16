@@ -130,7 +130,7 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-16: Shorts oynatıcıda izlenme sayısı (PR hazır, kullanıcı açacak)
+### 2026-12-16: Shorts oynatıcıda izlenme sayısı (upstream PR 6558 açık)
 
 - **İstek:** Shorts oynatıcıda beğeni düğmesinin hemen üstünde, içi boş play ikonu ve altında K/M kısaltmalı izlenme sayısı;
   ikon diğer düğme ikonlarıyla uyumlu, ayar varsayılan açık.
@@ -148,6 +148,8 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   temizlikte değişiklik gerekmedi (debug logu eklenmedi). PR dalıyla test: run 49862628510 başarılı. Eklerli (mod) test derlemesi
   yapılamadı: yt-morphe'de mod derlemesi RLX Patches deposundan, `morphe` girdisi yalnız resmi yamalar. PR bağlantısı verildi;
   açılınca numara buraya yazılır. Dala bakımcı push ederse yerel commit'ten önce `origin`'den çekilir.
+- **Upstream PR 6558** açıldı (dal `feat/shorts-view-count`, `0c30f208f`); bakımcı incelemesi bekleniyor. Açıklama ders: kullanıcı
+  çok sade metni amatörce buldu; amaçla başlayan giriş + incelemeye yarayan birkaç teknik madde (ikon/ızgara gibi ayrıntı yok).
 
 ### 2026-12-15: Shorts ambient mode sekme değişince kalıyor, yorumlarda kayıyor (issue 6461, upstream PR 6478 ve 6479 birleşti)
 
