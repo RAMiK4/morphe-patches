@@ -201,6 +201,7 @@ public final class HidePlayerOverlayButtonsPatch {
      */
     public static View styleControlButtonsBackground(View rootView) {
         try {
+            app.morphe.extension.youtube.videoplayer.GlassControlsProbe.attach(rootView);
             // Each button is an ImageView with a background set to another drawable.
             if (Settings.HIDE_PLAYER_CONTROL_BUTTONS_BACKGROUND.get()) {
                 forEachImageViewRecursive(rootView, imageView -> imageView.setBackground(null));
