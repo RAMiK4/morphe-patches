@@ -58,7 +58,7 @@ public final class GlassControlsProbe {
         Drawable background = view.getBackground();
         StringBuilder text = new StringBuilder();
         text.append(view.getClass().getName()).append(" id=").append(idName)
-                .append(" ").append(view.getWidth()).append('x').append(view.getHeight())
+                .append(" @").append(Math.round(view.getX())).append(",").append(Math.round(view.getY())).append(" ").append(view.getWidth()).append("x").append(view.getHeight())
                 .append(" vis=").append(view.getVisibility()).append(" a=").append(view.getAlpha())
                 .append(" bg=").append(background == null ? "null" : background.getClass().getName());
         if (view instanceof TextView textView) text.append(" text=").append(textView.getText());
