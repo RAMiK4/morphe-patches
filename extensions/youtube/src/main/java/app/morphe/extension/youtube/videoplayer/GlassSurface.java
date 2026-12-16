@@ -80,6 +80,9 @@ final class GlassSurface {
     private final ViewTreeObserver.OnPreDrawListener preDrawListener = this::onPreDraw;
     /** If the window blur was on when the glass was last drawn. */
     private boolean blurEnabled;
+    /** Size of the window the blur was made in. */
+    private int blurWindowWidth;
+    private int blurWindowHeight;
 
     /**
      * @param tintColor Color over the blurred video, or transparent if the app draws its own.
@@ -145,6 +148,11 @@ final class GlassSurface {
             if (blur == null) return;
             BlurRegion.setBlurRadius(blur, Dim.dp(BLUR_RADIUS_DP));
             windowBlur = blur;
+            View root = view.getRootView();
+            blurWindowWidth = root.getWidth();
+            blurWindowHeight = root.getHeight();
+            blurCornerRadius = -1;
+            blurBounds.setEmpty();
         }
 
         // The blur is drawn only while it is shown, so the view is drawn again when it shows,
@@ -217,11 +225,26 @@ final class GlassSurface {
             Drawable blur = windowBlur;
             if (blur == null || blurAlpha < 0) return true;
             final int alpha = shownAlpha(view);
+
+            // A window of another size, as after a rotation, or controls that show again get a new
+            // blur, so that the window does not keep a blur region from before.
+            View root = view.getRootView();
+            final boolean windowChanged = root.getWidth() != blurWindowWidth
+                    || root.getHeight() != blurWindowHeight;
+            final boolean shows = alpha > 0 && blurAlpha == 0;
+            if (windowChanged || shows) {
+                windowBlur = null;
+                blurAlpha = alpha;
+                if (alpha > 0) GlassControlsProbe.window(view, blurEnabled);
+                view.invalidate();
+                return true;
+            }
+
             if (alpha == blurAlpha) return true;
-            final boolean shownChanged = (alpha == 0) != (blurAlpha == 0);
+            final boolean hides = alpha == 0;
             blurAlpha = alpha;
             blur.setAlpha(alpha);
-            if (shownChanged) {
+            if (hides) {
                 view.invalidate();
             }
         } catch (Exception ex) {

@@ -39,6 +39,48 @@ public final class GlassControlsProbe {
         });
     }
 
+    private static String lastWindow = "";
+
+    /**
+     * Logs the window that a player glass shows in, when it differs from the last one.
+     */
+    public static void window(View view, boolean blurEnabled) {
+        try {
+            View root = view.getRootView();
+            StringBuilder out = new StringBuilder();
+            out.append("window ").append(root.getWidth()).append('x').append(root.getHeight())
+                    .append(" blur=").append(blurEnabled);
+            View current = view;
+            while (current != null) {
+                if (current.getLayerType() != View.LAYER_TYPE_NONE) {
+                    out.append(" layer=").append(current.getClass().getSimpleName())
+                            .append(':').append(current.getLayerType());
+                }
+                current = current.getParent() instanceof View parent ? parent : null;
+            }
+            surfaces(root, out);
+            String text = out.toString();
+            if (text.equals(lastWindow)) return;
+            lastWindow = text;
+            Logger.printDebug(() -> "GlassProbe " + text);
+        } catch (Exception ex) {
+            Logger.printDebug(() -> "GlassProbe window failure", ex);
+        }
+    }
+
+    private static void surfaces(View view, StringBuilder out) {
+        if (view instanceof android.view.SurfaceView || view instanceof android.view.TextureView) {
+            out.append(" video=").append(view.getClass().getSimpleName()).append(' ')
+                    .append(view.getWidth()).append('x').append(view.getHeight())
+                    .append(" vis=").append(view.isShown());
+        }
+        if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                surfaces(group.getChildAt(i), out);
+            }
+        }
+    }
+
     private static void dump(View view, int depth, StringBuilder out) {
         if (depth > 9 || out.length() > 12000) return;
         out.append("  ".repeat(depth)).append(describe(view)).append('\n');
