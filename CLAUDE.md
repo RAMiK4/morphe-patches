@@ -142,6 +142,8 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
 - **Overlay–Short eşleşmesi:** her sayfanın overlay'i ayrı; bir overlay tam görünürken yüklenen Short onun sayılıyor (aynı Short başka,
   hâlâ bağlı bir overlay'e ait değilse); eylem düğmeleri (kimlik + açıklama) değişince eşleşme siliniyor, hücre yalnız ikonla bekliyor.
   İstek başarısızsa hücre gizleniyor. Test: yt-morphe run 49801508494 (`morphe=...@claude/laughing-dirac-pu704a`, publish kapalı).
+- **Kullanıcı testi (run 49801508494):** genel olarak sorunsuz, log temiz (istek hatası yok). İkon kalp ve yorum ikonlarından küçüktü:
+  üçgen 24 ızgarada 7.5–20.5 × 4.5–19.5'ten 6–21 × 3.5–20.5'e büyütüldü (`8e62af787`). Test: run 49857517213.
 
 ### 2026-12-15: Shorts ambient mode sekme değişince kalıyor, yorumlarda kayıyor (issue 6461, upstream PR 6478 ve 6479 birleşti)
 
