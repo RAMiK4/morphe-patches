@@ -19,10 +19,13 @@ import app.morphe.patcher.resource.resourceId
 import app.morphe.patcher.util.addInstructionsAtControlFlowLabel
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.morphe.patches.shared.layout.theme.lithoColorHookPatch
+import app.morphe.patches.shared.layout.theme.lithoDrawableColorHook
 import app.morphe.patches.shared.misc.settings.preference.NonInteractivePreference
 import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
 import app.morphe.patches.shared.misc.settings.preference.noTitleUnsortedPreferenceCategory
 import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
+import app.morphe.patches.youtube.misc.playservice.is_21_30_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_35_or_greater
 import app.morphe.patches.youtube.misc.playservice.is_21_42_or_greater
 import app.morphe.patches.youtube.misc.playservice.versionCheckPatch
@@ -50,7 +53,8 @@ val hidePlayerOverlayButtonsPatch = patch(
         sharedExtensionPatch,
         settingsPatch,
         playerOverlayButtonsSettingsPatch,
-        versionCheckPatch
+        versionCheckPatch,
+        lithoColorHookPatch { is_21_30_or_greater },
     )
 
     compatibleWith(COMPATIBILITY_YOUTUBE)
@@ -72,6 +76,12 @@ val hidePlayerOverlayButtonsPatch = patch(
                 key = "morphe_player_control_buttons_background_opacity",
                 tag = "app.morphe.extension.shared.settings.preference.SeekBarPreference",
             )
+        )
+
+        // The glass of the bar of actions below the video in fullscreen draws the pills of the bar.
+        lithoDrawableColorHook(
+            "Lapp/morphe/extension/youtube/videoplayer/GlassQuickActionsBar;->" +
+                    "getLithoColor(Landroid/graphics/drawable/Drawable;I)I"
         )
 
         // region Hide player previous/next & settings button.

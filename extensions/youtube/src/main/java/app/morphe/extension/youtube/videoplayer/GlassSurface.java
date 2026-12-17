@@ -29,6 +29,9 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
 import java.lang.ref.WeakReference;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.patches.glassmenus.BlurRegion;
@@ -83,6 +86,8 @@ final class GlassSurface {
     private final Rect blurBounds = new Rect();
     private float blurCornerRadius = -1;
     private int blurAlpha = -1;
+    /** The glass that shows a blur now. Main thread. */
+    private static final Set<GlassSurface> shownSurfaces = Collections.newSetFromMap(new WeakHashMap<>());
     /** Opacity of the drawable that draws this glass. */
     private int drawableAlpha = 255;
 
@@ -175,7 +180,7 @@ final class GlassSurface {
 
         // The blur is drawn only while it is shown, so the view is drawn again when it shows,
         // see onPreDraw().
-        blurAlpha = shownAlpha(view);
+        setBlurAlpha(shownAlpha(view));
         blur.setAlpha(blurAlpha);
         if (blurCornerRadius != cornerRadius) {
             blurCornerRadius = cornerRadius;
@@ -259,7 +264,7 @@ final class GlassSurface {
             }
             if (windowChanged || shows || videoChanged || renew) {
                 windowBlur = null;
-                blurAlpha = alpha;
+                setBlurAlpha(alpha);
                 if (alpha > 0) GlassControlsProbe.window(view, blurEnabled);
                 view.invalidate();
                 return true;
@@ -267,7 +272,7 @@ final class GlassSurface {
 
             if (alpha == blurAlpha) return true;
             final boolean hides = alpha == 0;
-            blurAlpha = alpha;
+            setBlurAlpha(alpha);
             blur.setAlpha(alpha);
             if (hides) {
                 view.invalidate();
@@ -318,6 +323,26 @@ final class GlassSurface {
         windowBlur = null;
         blurBounds.setEmpty();
         blurCornerRadius = -1;
-        blurAlpha = -1;
+        setBlurAlpha(-1);
+    }
+
+    private void setBlurAlpha(int alpha) {
+        blurAlpha = alpha;
+        if (alpha > 0) {
+            shownSurfaces.add(this);
+        } else {
+            shownSurfaces.remove(this);
+        }
+    }
+
+    /**
+     * @return If a glass of the player shows a blur of the video now.
+     */
+    static boolean isAnyBlurShown() {
+        for (GlassSurface surface : shownSurfaces) {
+            View view = surface.viewRef.get();
+            if (view != null && view.isAttachedToWindow() && view.isShown()) return true;
+        }
+        return false;
     }
 }

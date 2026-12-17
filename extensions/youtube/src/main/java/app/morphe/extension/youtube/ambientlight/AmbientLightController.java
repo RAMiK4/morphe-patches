@@ -75,6 +75,7 @@ import app.morphe.extension.shared.theme.ThemeUtils;
 import app.morphe.extension.youtube.patches.AmbientModePatch;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.PlayerType;
+import app.morphe.extension.youtube.videoplayer.PlayerGlass;
 
 /**
  * Fills the watch page around the player with the light of the video.
@@ -955,7 +956,10 @@ public final class AmbientLightController {
     }
 
     private static boolean mustStayVeiled() {
-        return isSliding() || SeeThroughPage.isPanelOverPlayer() || isPlayerPanelOverVideo(layout);
+        // The glass of the player controls blurs the video below the window, which some devices
+        // stop doing while the surface lies below the window with the video.
+        return isSliding() || SeeThroughPage.isPanelOverPlayer() || isPlayerPanelOverVideo(layout)
+                || PlayerGlass.isBlurShown();
     }
 
     @Nullable
