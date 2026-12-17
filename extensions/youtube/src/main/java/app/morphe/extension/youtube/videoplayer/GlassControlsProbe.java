@@ -50,6 +50,14 @@ public final class GlassControlsProbe {
             StringBuilder out = new StringBuilder();
             out.append("window ").append(root.getWidth()).append('x').append(root.getHeight())
                     .append(" blur=").append(blurEnabled);
+            android.view.Display display = view.getDisplay();
+            if (display != null) {
+                out.append(" hz=").append(Math.round(display.getRefreshRate()))
+                        .append(" hdr=").append(display.isHdr());
+            }
+            if (view.getContext() instanceof android.app.Activity activity) {
+                out.append(" colorMode=").append(activity.getWindow().getColorMode());
+            }
             View current = view;
             while (current != null) {
                 if (current.getLayerType() != View.LAYER_TYPE_NONE) {
@@ -68,10 +76,24 @@ public final class GlassControlsProbe {
         }
     }
 
+    private static long lastVideoLog;
+
+    public static void videoChanged(View root) {
+        final long now = android.os.SystemClock.uptimeMillis();
+        if (now - lastVideoLog < 500) return;
+        lastVideoLog = now;
+        StringBuilder out = new StringBuilder("GlassProbe video surface changed:");
+        surfaces(root, out);
+        Logger.printDebug(out::toString);
+    }
+
     private static void surfaces(View view, StringBuilder out) {
         if (view instanceof android.view.SurfaceView || view instanceof android.view.TextureView) {
+            int[] at = new int[2];
+            view.getLocationInWindow(at);
             out.append(" video=").append(view.getClass().getSimpleName()).append(' ')
                     .append(view.getWidth()).append('x').append(view.getHeight())
+                    .append('@').append(at[0]).append(',').append(at[1])
                     .append(" vis=").append(view.isShown());
         }
         if (view instanceof ViewGroup group) {

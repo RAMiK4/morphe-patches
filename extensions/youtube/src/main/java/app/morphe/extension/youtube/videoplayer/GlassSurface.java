@@ -17,7 +17,10 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.os.SystemClock;
+import android.view.SurfaceView;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
@@ -30,6 +33,7 @@ import java.lang.ref.WeakReference;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.patches.glassmenus.BlurRegion;
 import app.morphe.extension.shared.ui.Dim;
+import app.morphe.extension.youtube.ambientlight.LightSurface;
 
 /**
  * One glass shape over the video, with the look of the glass thumbnail badges: the window blur of the video
@@ -54,6 +58,15 @@ final class GlassSurface {
     private static final int RIM_COLOR = 0x33FFFFFF;
     private static final float RIM_WIDTH_DP = 0.7f;
     private static final int PRESSED_COLOR = 0x26FFFFFF;
+    /**
+     * How often a shown blur is made again. Some devices stop blurring a window, as after the video
+     * surface changes, and only a new blur region brings it back.
+     */
+    private static final long BLUR_RENEW_MILLIS = 2000;
+
+    /** The video surface below the window, which the blur blurs. */
+    private static WeakReference<SurfaceView> videoSurfaceRef = new WeakReference<>(null);
+    private static final int[] videoLocation = new int[2];
 
     private final Owner owner;
     private final Paint tintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -83,6 +96,9 @@ final class GlassSurface {
     /** Size of the window the blur was made in. */
     private int blurWindowWidth;
     private int blurWindowHeight;
+    /** Place and size of the video surface when the blur was made. */
+    private long blurVideoKey;
+    private long blurMadeAt;
 
     /**
      * @param tintColor Color over the blurred video, or transparent if the app draws its own.
@@ -151,6 +167,8 @@ final class GlassSurface {
             View root = view.getRootView();
             blurWindowWidth = root.getWidth();
             blurWindowHeight = root.getHeight();
+            blurVideoKey = videoKey(root);
+            blurMadeAt = SystemClock.uptimeMillis();
             blurCornerRadius = -1;
             blurBounds.setEmpty();
         }
@@ -226,13 +244,20 @@ final class GlassSurface {
             if (blur == null || blurAlpha < 0) return true;
             final int alpha = shownAlpha(view);
 
-            // A window of another size, as after a rotation, or controls that show again get a new
-            // blur, so that the window does not keep a blur region from before.
+            // A window of another size, as after a rotation, a video surface that moved or changed
+            // its size, and controls that show again get a new blur, so that the window does not
+            // keep a blur region from before. A blur that shows is also made again now and then.
             View root = view.getRootView();
             final boolean windowChanged = root.getWidth() != blurWindowWidth
                     || root.getHeight() != blurWindowHeight;
             final boolean shows = alpha > 0 && blurAlpha == 0;
-            if (windowChanged || shows) {
+            final boolean videoChanged = alpha > 0 && videoKey(root) != blurVideoKey;
+            final boolean renew = alpha > 0
+                    && SystemClock.uptimeMillis() - blurMadeAt >= BLUR_RENEW_MILLIS;
+            if (videoChanged) {
+                GlassControlsProbe.videoChanged(root);
+            }
+            if (windowChanged || shows || videoChanged || renew) {
                 windowBlur = null;
                 blurAlpha = alpha;
                 if (alpha > 0) GlassControlsProbe.window(view, blurEnabled);
@@ -251,6 +276,36 @@ final class GlassSurface {
             Logger.printException(() -> "onPreDraw failure", ex);
         }
         return true;
+    }
+
+    /**
+     * @return The place and size of the video surface, or 0 if there is none.
+     */
+    private static long videoKey(View root) {
+        SurfaceView video = videoSurfaceRef.get();
+        if (video == null || !video.isAttachedToWindow() || video.getRootView() != root) {
+            video = findVideoSurface(root);
+            videoSurfaceRef = new WeakReference<>(video);
+        }
+        if (video == null) return 0;
+        video.getLocationInWindow(videoLocation);
+        return ((long) videoLocation[0] & 0xFFFF)
+                | (((long) videoLocation[1] & 0xFFFF) << 16)
+                | (((long) video.getWidth() & 0xFFFF) << 32)
+                | (((long) video.getHeight() & 0xFFFF) << 48);
+    }
+
+    @Nullable
+    private static SurfaceView findVideoSurface(View view) {
+        if (view.getVisibility() != View.VISIBLE) return null;
+        if (view instanceof SurfaceView surface && !(view instanceof LightSurface)) return surface;
+        if (view instanceof ViewGroup group) {
+            for (int i = 0, count = group.getChildCount(); i < count; i++) {
+                SurfaceView found = findVideoSurface(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     void release() {
