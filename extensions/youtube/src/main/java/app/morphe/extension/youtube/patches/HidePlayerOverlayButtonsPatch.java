@@ -217,8 +217,7 @@ public final class HidePlayerOverlayButtonsPatch {
 
                 stylePillBackgrounds(rootView);
                 if (GLASS_CONTROL_BUTTONS_BACKGROUND) {
-                    GlassQuickActionsBar.attach(rootView,
-                            Color.argb(CONTROL_BUTTONS_BACKGROUND_OPACITY * 255 / 100, 0, 0, 0));
+                    GlassQuickActionsBar.attach(rootView);
                 }
             }
         } catch (Exception ex) {
@@ -334,8 +333,7 @@ public final class HidePlayerOverlayButtonsPatch {
      */
     public static Drawable applyControlButtonsBackgroundOpacity(Drawable background) {
         if (GLASS_CONTROL_BUTTONS_BACKGROUND) {
-            return GlassButtonBackground.wrap(background,
-                    Color.argb(CONTROL_BUTTONS_BACKGROUND_OPACITY * 255 / 100, 0, 0, 0));
+            return GlassButtonBackground.wrap(background);
         }
 
         if (CONTROL_BUTTONS_BACKGROUND_OPACITY_CHANGED

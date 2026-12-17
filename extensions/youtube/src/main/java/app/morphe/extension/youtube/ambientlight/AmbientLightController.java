@@ -957,7 +957,7 @@ public final class AmbientLightController {
 
     private static boolean mustStayVeiled() {
         // The glass of the player controls blurs the video below the window, which some devices
-        // stop doing while the surface lies below the window with the video.
+        // stop doing while the surface is in the window.
         return isSliding() || SeeThroughPage.isPanelOverPlayer() || isPlayerPanelOverVideo(layout)
                 || PlayerGlass.isBlurShown();
     }
@@ -1159,6 +1159,11 @@ public final class AmbientLightController {
                 scheduleTick();
             }
             moveSurfaceAway();
+        }
+        if (lightSurface != null && PlayerGlass.isBlurShown()) {
+            // Some devices stop the window blur of the glass while the surface is in the window,
+            // also out of view, so the surface is made again once the glass is gone.
+            removeSurface();
         }
         if (!veiled) {
             veiled = true;

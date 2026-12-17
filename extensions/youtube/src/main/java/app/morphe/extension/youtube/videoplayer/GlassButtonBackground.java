@@ -37,34 +37,38 @@ import app.morphe.extension.shared.Logger;
 public final class GlassButtonBackground extends DrawableWrapper {
 
     /**
-     * @param background The background of the app, which gives the shape.
-     * @param tintColor  Color over the blurred video.
+     * @param background The background of the app, which gives the shape and the color over the blurred video,
+     *                   so the buttons have the same color as the pills of the app.
      * @return The glass background, or the background unchanged if it is glass already.
      */
-    public static Drawable wrap(Drawable background, int tintColor) {
-        if (background instanceof GlassButtonBackground || !hasFill(background)) return background;
-        return new GlassButtonBackground(background, tintColor);
+    public static Drawable wrap(Drawable background) {
+        if (background instanceof GlassButtonBackground) return background;
+        final int fillColor = getFillColor(background);
+        if (Color.alpha(fillColor) == 0) return background;
+        return new GlassButtonBackground(background, fillColor);
     }
 
     /**
-     * @return If the background fills its shape, such as the circle of a button. A background that only
-     *         shows the touch feedback, such as a ripple with a mask, stays as it is.
+     * @return The color the background fills its shape with, such as the circle of a button, or transparent.
+     *         A background that only shows the touch feedback, such as a ripple with a mask, has no fill.
      */
-    private static boolean hasFill(@Nullable Drawable drawable) {
+    private static int getFillColor(@Nullable Drawable drawable) {
         if (drawable instanceof GradientDrawable gradient) {
             ColorStateList color = gradient.getColor();
-            return color != null && Color.alpha(color.getDefaultColor()) > 0;
+            return color == null ? Color.TRANSPARENT : color.getDefaultColor();
         }
         if (drawable instanceof LayerDrawable layers) {
             for (int i = 0, count = layers.getNumberOfLayers(); i < count; i++) {
-                if (layers.getId(i) != android.R.id.mask && hasFill(layers.getDrawable(i))) return true;
+                if (layers.getId(i) == android.R.id.mask) continue;
+                final int color = getFillColor(layers.getDrawable(i));
+                if (Color.alpha(color) > 0) return color;
             }
-            return false;
+            return Color.TRANSPARENT;
         }
         if (drawable instanceof DrawableWrapper wrapper) {
-            return hasFill(wrapper.getDrawable());
+            return getFillColor(wrapper.getDrawable());
         }
-        return false;
+        return Color.TRANSPARENT;
     }
 
     private final GlassState state;
