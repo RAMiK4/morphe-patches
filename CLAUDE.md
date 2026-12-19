@@ -130,6 +130,19 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
+### 2026-12-19: YT Music Samples sekmesini geri getirme, RLX'ten Morphe'ye (PR hazır, test bekliyor)
+
+- **Kaynak:** rlx-patches `d48dd9d0` "Restore Samples tab" (RLX'te ayrı yama, varsayılan açık; Morphe issue 5583 "not planned"
+  kapanmıştı). Kullanıcı Morphe'ye PR istedi.
+- **Morphe hâli (dal `feat/music-restore-samples-tab`, `2f6f3bbc1`, upstream `dev` `f66e2bb00`):** ayrı yama değil, Navigation bar
+  yamasında "Show Samples button" (`morphe_music_show_navigation_bar_samples_button`, Buttons, Downloads'un üstü, varsayılan
+  kapalı, Hide Samples button açıkken kullanılamaz). Düğme mevcut fabrikayla Home'dan sonra; uç nokta `guide_response.proto`
+  `ReelWatchEndpoint` ile kuruluyor (alan 12 sequenceProvider, 15 inputType, 39/50 eklendi), düğme `parseWithRegistry` ile
+  (YouTube yamasındaki gibi, yamalamada `parseByteArrayWithRegistryMethodRef` + `GET_GENERATED_REGISTRY`) ayrıştırılıyor.
+  RLX'teki yansıma yok. Yerel javac (protoc 29.3 ile üretilen lite proto'lar) temiz.
+- **Test:** yt-music-morphe run 50547184641 (`official_only`, publish kapalı, `test-build`). PR bağlantısı kullanıcıya verildi
+  (test kutusu işaretsiz); test onayından sonra açılacak, numara buraya yazılır. Morphe'de birleşince RLX yaması silinir.
+
 ### 2026-12-19: YT Music oynatıcıda izlenme hapı ile beğeni hapı titriyor ve RTL'de görünmüyor (6402'nin düzeltmesi, upstream PR 6733 açık)
 
 - **Bildirim:** "İzlenme sayısı" açıkken iki hap hızla yer değiştiriyor; yana kaydırınca duruyor, menüde ve parça değişince başlıyor.
