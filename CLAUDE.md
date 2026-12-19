@@ -130,21 +130,18 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-19: YT Music oynatıcıda izlenme hapı ile beğeni hapı titriyor (6402'nin düzeltmesi, test bekleniyor)
+### 2026-12-19: YT Music oynatıcıda izlenme hapı ile beğeni hapı titriyor (6402'nin düzeltmesi, PR hazır)
 
-- **Bildirim:** "İzlenme sayısı" açıkken izlenme hapı ve beğeni hapı hızla yer değiştiriyor (tarama görüntüsü); yana kaydırınca
-  duruyor, menüye geçince ve parça değişince yeniden başlıyor. Log'da (9.50.51) bizden satır yok.
-- **Neden (APK incelemesi):** Litho'nun RecyclerSpec onMount'u (`fod.L`, "RecyclerView not found, it should not be removed from
-  SwipeRefreshLayout" dizgili metot) her yeniden bağlamada listeye kendi dolgusunu ve `clipToPadding(true)` veriyor; liste düğmeleri
-  hapsız diziyordu, `onGlobalLayout` dolguyu sonradan geri verip düğmeleri elle kaydırıyordu. Ayrıca bağlama sırasında düğmeler
-  tıklanamaz olunca `findItemsHost` listeyi bulamıyor, hap kaldırılıp yeniden ekleniyordu. Listede StartSnapHelper (`fpw`) da var.
-- **Düzeltme (dal `claude/serene-darwin-xqxp58`, `dc680c807`, upstream `dev` `a6e7cf2ff`):** `LithoRecyclerMountFingerprint`
-  (`setPaddingRelative` + o dizgi) ile `setPaddingRelative`'ten hemen sonra `PlayerViewCountPatch.listPaddingSet(View)`; liste
-  bizimse ve hâlâ eylem çubuğundaysa hapın yeri aynı anda geri veriliyor (`keepRoom`). Liste anlık bulunamazsa hap kalıyor; liste
-  eylem çubuğundan çıkınca (havuzdan başka yerde kullanılabilir) bırakılıyor. Ayrı `test: View count probe logs` commit'i
-  (`1ca99b6e2`, PR'dan önce çıkarılır). Test: yt-music-morphe run 50486188809 (`official_only`, publish kapalı).
-- **Yerel Java kontrolü notu:** çekirdek sınıflar `morphe-extensions-library` aar'ından (Maven Central, `classes.jar`) classpath'e
-  eklenmeli ve `-Xmaxerrs 100000` verilmeli; yoksa javac 100 hatada durup değişen dosyaya hiç bakmıyor.
+- **Bildirim:** "İzlenme sayısı" açıkken iki hap hızla yer değiştiriyor; yana kaydırınca duruyor, menüde ve parça değişince başlıyor.
+- **Neden:** Litho eylem çubuğunu yeniden bağlarken düğmeler bir an tıklanamaz, `findItemsHost` listeyi bulamıyor; hap kaldırılıp
+  yeniden ekleniyor, düğmeler her düzende gidip geliyordu. Düzeltme: hap, listesi eylem çubuğundan çıkana kadar kalıyor.
+- **Denenen ama işe yaramayan:** Litho RecyclerSpec onMount'una (`fod.L`, `setPaddingRelative` + "RecyclerView not found, it should not
+  be removed from SwipeRefreshLayout") dolgu kancası; probe logunda hiç tetiklenmedi, PR'a alınmadı (test dalı `claude/serene-darwin-xqxp58`
+  probe'lu geçmiş). Litho dolguyu her parçada bir kez sıfırlıyor, `onGlobalLayout` çizimden önce geri veriyor (görünür sorun yok).
+- **Kullanıcı test etti** (run 50486188809): titreme düzeldi. **PR dalı `fix/music-player-view-count-flicker`** (`f4831f71e`, tek commit,
+  upstream `dev` `626bb58c7`), PR dalıyla test run 50522826113. PR bağlantısı verildi; açılınca numara buraya yazılır.
+- **Yerel Java kontrolü:** çekirdek sınıflar için `morphe-extensions-library` aar'ının `classes.jar`'ı classpath'e, `-Xmaxerrs 100000`
+  (yoksa javac 100 hatada durup değişen dosyaya bakmıyor).
 
 ### 2026-12-16: Shorts oynatıcıda izlenme sayısı (upstream PR 6558 açık)
 
