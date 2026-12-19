@@ -141,6 +141,7 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         CountDrawable drawable = countDrawable;
         if (drawable != null && !isInside(drawable.list, bar)) {
             // Unmounted, and Litho can use the list somewhere else.
+            Logger.printDebug(() -> "View count probe: list left the action bar");
             removeDrawable();
             drawable = null;
         }
@@ -148,6 +149,7 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         // found then. The count is kept, as taking back its room would move the buttons for a frame.
         if (PlayerActionBar.findItemsHost(bar) instanceof RecyclerView list
                 && (drawable == null || drawable.list != list)) {
+            Logger.printDebug(() -> "View count probe: new list, had one: " + (countDrawable != null));
             removeDrawable();
             drawable = new CountDrawable(list);
             list.getOverlay().add(drawable);
@@ -280,6 +282,8 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         void layout() {
             final int paddingStart = list.getPaddingStart();
             if (paddingStart != appliedPaddingStart) {
+                Logger.printDebug(() -> "View count probe: padding " + paddingStart + " was " + appliedPaddingStart
+                        + " offset " + list.computeHorizontalScrollOffset());
                 // Not changed yet, or Litho set the padding again.
                 originalPaddingStart = paddingStart;
                 appliedPaddingStart = paddingStart;
@@ -298,6 +302,7 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
                 if (atStart) {
                     moveButtons(added);
                 }
+                Logger.printDebug(() -> "View count probe: gave padding " + paddingWithCount + " moved " + atStart);
             }
             // The buttons scroll over the room of the count, as the count scrolls away with them.
             final boolean clipToPadding = !show && originalClipToPadding;
@@ -319,6 +324,8 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
             originalPaddingStart = list.getPaddingStart();
             originalClipToPadding = list.getClipToPadding();
             appliedPaddingStart = originalPaddingStart;
+            Logger.printDebug(() -> "View count probe: Litho set padding " + originalPaddingStart
+                    + " clip " + originalClipToPadding + ", shown " + shown);
             if (!shown) {
                 return;
             }
