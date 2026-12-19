@@ -19,6 +19,7 @@ import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 
 import androidx.annotation.NonNull;
@@ -119,6 +120,17 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
     }
 
     /**
+     * @param list List whose padding Litho has just set, as it mounts the list again.
+     */
+    void listPaddingSet(View list) {
+        CountDrawable drawable = countDrawable;
+        ViewGroup bar = actionBar;
+        if (drawable != null && drawable.list == list && bar != null && isInside(list, bar)) {
+            drawable.keepRoom();
+        }
+    }
+
+    /**
      * Follows the list of the action bar, which Litho can replace.
      */
     private void update() {
@@ -126,23 +138,37 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
         if (bar == null) {
             return;
         }
-        ViewGroup itemsHost = PlayerActionBar.findItemsHost(bar);
-        RecyclerView list = itemsHost instanceof RecyclerView recyclerView ? recyclerView : null;
         CountDrawable drawable = countDrawable;
-        if (drawable != null && drawable.list != list) {
+        if (drawable != null && !isInside(drawable.list, bar)) {
+            // Unmounted, and Litho can use the list somewhere else.
             removeDrawable();
             drawable = null;
         }
-        if (list == null) {
-            return;
-        }
-        if (drawable == null) {
+        // The buttons are briefly not clickable while Litho mounts them again, and the list is not
+        // found then. The count is kept, as taking back its room would move the buttons for a frame.
+        if (PlayerActionBar.findItemsHost(bar) instanceof RecyclerView list
+                && (drawable == null || drawable.list != list)) {
+            removeDrawable();
             drawable = new CountDrawable(list);
             list.getOverlay().add(drawable);
             countDrawable = drawable;
         }
+        if (drawable == null) {
+            return;
+        }
         drawable.setText(count, loading);
         drawable.layout();
+    }
+
+    private static boolean isInside(View view, View ancestor) {
+        ViewParent parent = view.getParent();
+        while (parent instanceof View parentView) {
+            if (parentView == ancestor) {
+                return true;
+            }
+            parent = parentView.getParent();
+        }
+        return false;
     }
 
     private void removeDrawable() {
@@ -282,6 +308,24 @@ public final class PlayerViewCountView extends View implements ViewTreeObserver.
             shown = show;
             setBounds(0, 0, list.getWidth(), list.getHeight());
             invalidateSelf();
+        }
+
+        /**
+         * Litho sets the padding and clipping of the list again when it mounts the list again, such as
+         * when another song is played. The room of the count is given back at once, before the list
+         * lays out its buttons, so they are never laid out without it and do not move.
+         */
+        void keepRoom() {
+            originalPaddingStart = list.getPaddingStart();
+            originalClipToPadding = list.getClipToPadding();
+            appliedPaddingStart = originalPaddingStart;
+            if (!shown) {
+                return;
+            }
+            appliedPaddingStart = originalPaddingStart + capsuleWidth() + BUTTON_GAP;
+            list.setPaddingRelative(appliedPaddingStart, list.getPaddingTop(),
+                    list.getPaddingEnd(), list.getPaddingBottom());
+            list.setClipToPadding(false);
         }
 
         /**

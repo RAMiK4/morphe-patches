@@ -7,6 +7,8 @@
 
 package app.morphe.extension.music.patches;
 
+import android.view.View;
+
 import androidx.annotation.Nullable;
 
 import org.json.JSONObject;
@@ -81,6 +83,24 @@ public final class PlayerViewCountPatch {
             });
         } catch (Exception ex) {
             Logger.printException(() -> "newVideoLoaded failure", ex);
+        }
+    }
+
+    /**
+     * Injection point.
+     * <p>
+     * Called when Litho has set the padding of a list it mounts, such as the list of the action bar.
+     */
+    public static void listPaddingSet(View list) {
+        if (!ENABLED) {
+            return;
+        }
+        try {
+            for (PlayerViewCountView view : views) {
+                view.listPaddingSet(list);
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "listPaddingSet failure", ex);
         }
     }
 

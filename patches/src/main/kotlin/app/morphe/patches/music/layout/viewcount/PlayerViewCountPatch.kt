@@ -7,6 +7,8 @@
 
 package app.morphe.patches.music.layout.viewcount
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patches.music.misc.extension.sharedExtensionPatch
@@ -18,6 +20,7 @@ import app.morphe.patches.music.shared.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.music.video.information.musicVideoIdHook
 import app.morphe.patches.music.video.information.musicVideoInformationPatch
 import app.morphe.patches.shared.misc.settings.preference.SwitchPreference
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 
 private const val EXTENSION_CLASS =
     "Lapp/morphe/extension/music/patches/PlayerViewCountPatch;"
@@ -62,5 +65,20 @@ val playerViewCountPatch = patch(
         )
 
         musicVideoIdHook("$EXTENSION_CLASS->newVideoLoaded(Ljava/lang/String;)V")
+
+        // Litho sets the padding of the action bar list again when it mounts the list again,
+        // and the room of the count is given back before the list lays out its buttons.
+        LithoRecyclerMountFingerprint.matchOrNull()?.let { match ->
+            match.method.apply {
+                val index = match.instructionMatches.first().index
+                val listRegister = getInstruction<FiveRegisterInstruction>(index).registerC
+
+                addInstruction(
+                    index + 1,
+                    "invoke-static/range { v$listRegister .. v$listRegister }, " +
+                            "$EXTENSION_CLASS->listPaddingSet(Landroid/view/View;)V"
+                )
+            }
+        }
     }
 }
