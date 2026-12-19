@@ -130,6 +130,22 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
+### 2026-12-19: YT Music oynatıcıda izlenme hapı ile beğeni hapı titriyor (6402'nin düzeltmesi, test bekleniyor)
+
+- **Bildirim:** "İzlenme sayısı" açıkken izlenme hapı ve beğeni hapı hızla yer değiştiriyor (tarama görüntüsü); yana kaydırınca
+  duruyor, menüye geçince ve parça değişince yeniden başlıyor. Log'da (9.50.51) bizden satır yok.
+- **Neden (APK incelemesi):** Litho'nun RecyclerSpec onMount'u (`fod.L`, "RecyclerView not found, it should not be removed from
+  SwipeRefreshLayout" dizgili metot) her yeniden bağlamada listeye kendi dolgusunu ve `clipToPadding(true)` veriyor; liste düğmeleri
+  hapsız diziyordu, `onGlobalLayout` dolguyu sonradan geri verip düğmeleri elle kaydırıyordu. Ayrıca bağlama sırasında düğmeler
+  tıklanamaz olunca `findItemsHost` listeyi bulamıyor, hap kaldırılıp yeniden ekleniyordu. Listede StartSnapHelper (`fpw`) da var.
+- **Düzeltme (dal `claude/serene-darwin-xqxp58`, `dc680c807`, upstream `dev` `a6e7cf2ff`):** `LithoRecyclerMountFingerprint`
+  (`setPaddingRelative` + o dizgi) ile `setPaddingRelative`'ten hemen sonra `PlayerViewCountPatch.listPaddingSet(View)`; liste
+  bizimse ve hâlâ eylem çubuğundaysa hapın yeri aynı anda geri veriliyor (`keepRoom`). Liste anlık bulunamazsa hap kalıyor; liste
+  eylem çubuğundan çıkınca (havuzdan başka yerde kullanılabilir) bırakılıyor. Ayrı `test: View count probe logs` commit'i
+  (`1ca99b6e2`, PR'dan önce çıkarılır). Test: yt-music-morphe run 50486188809 (`official_only`, publish kapalı).
+- **Yerel Java kontrolü notu:** çekirdek sınıflar `morphe-extensions-library` aar'ından (Maven Central, `classes.jar`) classpath'e
+  eklenmeli ve `-Xmaxerrs 100000` verilmeli; yoksa javac 100 hatada durup değişen dosyaya hiç bakmıyor.
+
 ### 2026-12-16: Shorts oynatıcıda izlenme sayısı (upstream PR 6558 açık)
 
 - **İstek:** Shorts oynatıcıda beğeni düğmesinin hemen üstünde, içi boş play ikonu ve altında K/M kısaltmalı izlenme sayısı;
