@@ -130,7 +130,7 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-19: YT Music oynatıcıda izlenme hapı ile beğeni hapı titriyor ve RTL'de görünmüyor (6402'nin düzeltmesi, PR hazır)
+### 2026-12-19: YT Music oynatıcıda izlenme hapı ile beğeni hapı titriyor ve RTL'de görünmüyor (6402'nin düzeltmesi, upstream PR 6733 açık)
 
 - **Bildirim:** "İzlenme sayısı" açıkken iki hap hızla yer değiştiriyor; yana kaydırınca duruyor, menüde ve parça değişince başlıyor.
 - **Neden:** Litho eylem çubuğunu yeniden bağlarken düğmeler bir an tıklanamaz, `findItemsHost` listeyi bulamıyor; hap kaldırılıp
@@ -142,7 +142,8 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   hiç yapılmıyordu. RTL'de `range - (genişlik - dolgular) - offset` (LLM `ScrollbarHelper` formülü, ilk düğme dizilmişken tam, ±1).
   `getChildAt(0)` RTL'de de ilk düğme (LLM çocukları konum sırasıyla tutuyor). Stub'a `computeHorizontalScrollRange` eklendi.
 - **Kullanıcı ikisini de onayladı** (run 50486188809, 50529209028). **PR dalı `fix/music-player-view-count-flicker`** (`5f63a9271`,
-  tek commit, upstream `dev` `1ff54a52c`). PR bağlantısı verildi; açılınca numara buraya yazılır.
+  tek commit, upstream `dev` `1ff54a52c`). **Upstream PR 6733** açıldı; bakımcı incelemesi bekleniyor.
+  Dala bakımcı push ederse yerel commit'ten önce `origin`'den çekilir, force-push yapılmaz.
 - **Yerel Java kontrolü:** çekirdek sınıflar için `morphe-extensions-library` aar'ının `classes.jar`'ı classpath'e, `-Xmaxerrs 100000`
   (yoksa javac 100 hatada durup değişen dosyaya bakmıyor).
 
