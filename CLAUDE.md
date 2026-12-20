@@ -134,8 +134,8 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
 
 - **Kaynak:** rlx-patches `d48dd9d0` "Restore Samples tab" (RLX'te ayrı yama, varsayılan açık; Morphe issue 5583 "not planned"
   kapanmıştı). Kullanıcı Morphe'ye PR istedi.
-- **Morphe hâli (dal `feat/music-restore-samples-tab`, `2fba18c75`, upstream `dev` `f66e2bb00`):** ayrı yama değil, Navigation bar
-  yamasında "Restore Samples tab" (`morphe_music_restore_navigation_bar_samples_tab`, Buttons, Hide Samples button'ın altı, varsayılan
+- **Morphe hâli (dal `feat/music-restore-samples-tab`, `e9bbcc8ed`, upstream `dev` `f66e2bb00`):** ayrı yama değil, Navigation bar
+  yamasında "Restore Samples tab" (`morphe_music_restore_navigation_bar_samples_tab`, Buttons, Show Downloads button'ın üstü, varsayılan
   kapalı, Hide Samples button açıkken kullanılamaz). Düğme mevcut fabrikayla Home'dan sonra; uç nokta `guide_response.proto`
   `ReelWatchEndpoint` ile kuruluyor (alan 12 sequenceProvider, 15 inputType, 39/50 eklendi), düğme `parseWithRegistry` ile
   (YouTube yamasındaki gibi, yamalamada `parseByteArrayWithRegistryMethodRef` + `GET_GENERATED_REGISTRY`) ayrıştırılıyor.
@@ -147,7 +147,8 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
 - **Test:** yt-music-morphe run 50549326457 (`official_only`, publish kapalı, `test-build`). Kullanıcı 9.50.51'de onayladı (sekme açılıyor).
   Kullanıcı isteğiyle ad "Show Samples button" → "Restore Samples tab" (kaldırılmış özelliği geri getiriyor), ayar Hide Samples
   button'ın altına; commit amend (`2fba18c75`), test run 50556473399 başarılı. PR bağlantısı verildi (test kutusu işaretsiz,
-  "Tested on 9.50.51" satırı); açılınca numara buraya yazılır. PR bağlantısı kullanıcıya verildi
+  "Tested on 9.50.51" satırı); açılınca numara buraya yazılır.
+  Kullanıcı isteğiyle ayar Show Downloads button'ın üstüne taşındı (`e9bbcc8ed`, test gerekmedi); PR'ı kullanıcı açacak. PR bağlantısı kullanıcıya verildi
   (test kutusu işaretsiz); test onayından sonra açılacak, numara buraya yazılır. Morphe'de birleşince RLX yaması silinir.
 
 ### 2026-12-19: YT Music oynatıcıda izlenme hapı ile beğeni hapı titriyor ve RTL'de görünmüyor (6402'nin düzeltmesi, upstream PR 6733 açık)
