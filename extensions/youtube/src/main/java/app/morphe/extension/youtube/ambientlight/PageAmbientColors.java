@@ -11,6 +11,7 @@ package app.morphe.extension.youtube.ambientlight;
 import android.app.Activity;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -32,6 +33,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.support.v7.widget.RecyclerView;
+import android.util.LruCache;
 import android.view.PixelCopy;
 import android.view.View;
 import android.view.ViewGroup;
@@ -44,9 +46,12 @@ import android.widget.Toolbar;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.net.HttpURLConnection;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -57,9 +62,12 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceType;
 import app.morphe.extension.shared.ResourceUtils;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.patches.BaseVideoInformation;
 import app.morphe.extension.shared.patches.ElementHostsPatch;
+import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.theme.ThemeUtils;
 import app.morphe.extension.shared.ui.TranslucentDrawable;
+import app.morphe.extension.youtube.patches.VideoInformation;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.NavigationBar;
 import app.morphe.extension.youtube.shared.PlayerType;
@@ -72,6 +80,8 @@ import app.morphe.extension.youtube.shared.PlayerType;
  * The search pages, the 'You' tab and its pages, such as the history, the playlists and the downloads,
  * the notifications, the comments a notification opens, the messages and the list of all the
  * subscribed channels glow with the colors of the feed.
+ * The watch page glows below the player with the colors of the thumbnail of the video, unless
+ * the Enhanced Ambient mode lights it.
  * YouTube's own glow of a page, such as the one of the 'You' tab with the color of the avatar,
  * is hidden, so all pages glow alike.
  * The glow is the background of the whole page with all its tabs, and the page colored
@@ -89,7 +99,9 @@ public final class PageAmbientColors {
          * notification opens, the messages and the list of all the subscribed channels,
          * which glow with the colors of the feed.
          */
-        FEED_COLORED
+        FEED_COLORED,
+        /** The content of the watch page below the player, which glows with the colors of the thumbnail. */
+        WATCH
     }
 
     /** The setting needs an app restart, so it is read once. */
@@ -223,6 +235,29 @@ public final class PageAmbientColors {
     private static final int COLLAPSING_HEADER_CONTAINER_ID = ResourceUtils.getIdentifier(
             ResourceType.ID, "collapsing_header_container");
     private static WeakReference<View> inlinePlayerContainerRef = new WeakReference<>(null);
+
+    /** Stands for the watch page, which is not a fragment, in the maps of the pages. */
+    private static final Object WATCH_PAGE = new Object();
+    /** The player of the watch page, below which the page glows. */
+    private static final int WATCH_PLAYER_ID = ResourceUtils.getIdentifier(ResourceType.ID, "watch_player");
+    /** The content of the watch page below the player. The panels, as the comments, are not in it. */
+    private static final int WATCH_CONTENT_ID = ResourceUtils.getIdentifier(ResourceType.ID, "video_metadata_layout");
+    /** Darkens the content of the watch page while a panel is open over it, and keeps its color. */
+    private static final int WATCH_PANEL_SCRIM_ID = ResourceUtils.getIdentifier(ResourceType.ID, "watch_panel_scrim");
+    /** The page the watch page was opened over, which is shown again once the player leaves the watch page. */
+    private static WeakReference<Object> pageBehindWatchRef = new WeakReference<>(null);
+    /** The content of the watch page is made after the player is maximized, so it is looked for again a few times. */
+    private static final long[] WATCH_CONTENT_RETRY_DELAYS_MS = {100, 300, 600, 1000, 2000};
+    private static final Object watchContentRetryToken = new Object();
+    /** Each thumbnail is read back at this fraction of its size, which is enough for its colors. */
+    private static final int THUMBNAIL_SAMPLE_SIZE = 4;
+    private static final int THUMBNAIL_TIMEOUT_MS = 5000;
+    private static final int WATCH_COLORS_CACHE_SIZE = 64;
+    /** {@code [primary, accent]} of the thumbnails of the videos, or an empty array for a thumbnail without colors. Main thread. */
+    private static final LruCache<String, int[]> watchColors = new LruCache<>(WATCH_COLORS_CACHE_SIZE);
+    /** The video whose thumbnail is loading. Main thread. */
+    @Nullable
+    private static String watchColorsLoadingId;
 
     private static boolean hasId(View view, int id) {
         return id != 0 && view.getId() == id;
@@ -483,7 +518,8 @@ public final class PageAmbientColors {
     }
 
     private static boolean isCurrent(@Nullable Object fragment) {
-        return !navigatingAway && fragment != null && fragment == currentFragmentRef.get();
+        // The watch page is shown over the page of any tab.
+        return (!navigatingAway || fragment == WATCH_PAGE) && fragment != null && fragment == currentFragmentRef.get();
     }
 
     private static boolean isHandingOver(@Nullable Object fragment) {
@@ -536,6 +572,8 @@ public final class PageAmbientColors {
                 }
                 invalidateToolbar();
             }));
+            PlayerType.getOnChange().addObserver(type -> Utils.runOnMainThreadNowOrLater(PageAmbientColors::updateWatchPage));
+            VideoInformation.onVideoIdChange.addObserver(videoId -> Utils.runOnMainThreadNowOrLater(PageAmbientColors::updateWatchColors));
         }
     }
 
@@ -595,11 +633,20 @@ public final class PageAmbientColors {
 
     private static void showPage(Object fragment, Page page) {
         try {
-            shownPage = page;
+            // The flags of the top bar are of the browse pages, which the watch page is shown over.
+            if (page != Page.WATCH) shownPage = page;
             // At once on the main thread, as the page left can be removed in the same frame, as the search page
             // when the search results are shown. A later frame would show neither page with its glow.
             Utils.runOnMainThreadNowOrLater(() -> {
                 Object previous = currentFragmentRef.get();
+                if (previous == WATCH_PAGE && fragment != WATCH_PAGE && isWatchPageShown()) {
+                    // A page given while the watch page is shown, as a channel opened from it,
+                    // is shown once the player leaves the watch page.
+                    pageBehindWatchRef = new WeakReference<>(fragment);
+                    fragmentPages.put(fragment, page);
+                    apply(fragment);
+                    return;
+                }
                 currentFragmentRef = new WeakReference<>(fragment);
                 // The page left is given its browse id again before the new page, and stays dark.
                 // A lit page left keeps its glow while it is still shown, also below a page that
@@ -607,7 +654,7 @@ public final class PageAmbientColors {
                 Page previousPage = previous == null ? null : fragmentPages.get(previous);
                 final boolean handOver = previous != fragment && !navigatingAway
                         && previousPage != null && previousPage != Page.NONE;
-                if (previous != fragment) {
+                if (previous != fragment && page != Page.WATCH) {
                     navigatingAway = false;
                     feedTabLeft = false;
                 }
@@ -632,6 +679,161 @@ public final class PageAmbientColors {
             });
         } catch (Exception ex) {
             Logger.printException(() -> "showPage failure", ex);
+        }
+    }
+
+    /**
+     * @return If the player is on the watch page, or on its way to fullscreen, where the watch page stays the page shown.
+     *         Not while the Enhanced Ambient mode lights the watch page.
+     */
+    private static boolean isWatchPageShown() {
+        PlayerType type = PlayerType.getCurrent();
+        return (type == PlayerType.WATCH_WHILE_MAXIMIZED || type == PlayerType.WATCH_WHILE_FULLSCREEN
+                || type == PlayerType.WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN)
+                && !AmbientLightController.lightsWatchPage();
+    }
+
+    /**
+     * The watch page glows once the player is maximized, and the page it was opened over glows again
+     * once the player leaves it, as to the miniplayer.
+     */
+    private static void updateWatchPage() {
+        try {
+            handler.removeCallbacksAndMessages(watchContentRetryToken);
+            final boolean shown = currentFragmentRef.get() == WATCH_PAGE;
+            if (isWatchPageShown()) {
+                if (!shown) showWatchPage(0);
+            } else if (shown) {
+                leaveWatchPage();
+            }
+            if (AmbientLightController.lightsWatchPage() && fragmentPages.get(WATCH_PAGE) == Page.WATCH) {
+                // The light of the Enhanced Ambient mode shows through the page, which is not filled then.
+                fragmentPages.put(WATCH_PAGE, Page.NONE);
+                apply(WATCH_PAGE);
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "updateWatchPage failure", ex);
+        }
+    }
+
+    private static void showWatchPage(int attempt) {
+        if (!isWatchPageShown() || currentFragmentRef.get() == WATCH_PAGE) return;
+        View content = findWatchContent();
+        if (content == null) {
+            if (attempt < WATCH_CONTENT_RETRY_DELAYS_MS.length) {
+                handler.postAtTime(() -> showWatchPage(attempt + 1), watchContentRetryToken,
+                        SystemClock.uptimeMillis() + WATCH_CONTENT_RETRY_DELAYS_MS[attempt]);
+            }
+            return;
+        }
+        pageBehindWatchRef = new WeakReference<>(currentFragmentRef.get());
+        fragmentViews.put(WATCH_PAGE, new WeakReference<>(content));
+        showPage(WATCH_PAGE, Page.WATCH);
+        updateWatchColors();
+    }
+
+    private static void leaveWatchPage() {
+        Object behind = pageBehindWatchRef.get();
+        pageBehindWatchRef = new WeakReference<>(null);
+        Page page = behind == null ? null : fragmentPages.get(behind);
+        if (page != null) {
+            // The watch page keeps its glow while it fades out, as the page under it was left for it.
+            showPage(behind, page);
+            return;
+        }
+        // The app was opened on the watch page.
+        currentFragmentRef = new WeakReference<>(null);
+        for (PageLight light : lights.values()) {
+            light.onCurrentChanged();
+        }
+        invalidateToolbar();
+    }
+
+    @Nullable
+    private static View findWatchContent() {
+        Activity activity = Utils.getActivity();
+        if (activity == null || WATCH_CONTENT_ID == 0) return null;
+        View content = activity.getWindow().getDecorView().findViewById(WATCH_CONTENT_ID);
+        return content != null && content.isAttachedToWindow() && content.getWidth() > 0 ? content : null;
+    }
+
+    /**
+     * The colors of the thumbnail of the video of the watch page shown, loaded once for each video.
+     */
+    private static void updateWatchColors() {
+        try {
+            if (currentFragmentRef.get() != WATCH_PAGE) return;
+            final String videoId = VideoInformation.getVideoId();
+            // The id is part of the url.
+            if (!BaseVideoInformation.isVideoId(videoId)) return;
+            int[] colors = watchColors.get(videoId);
+            if (colors != null) {
+                setWatchColors(colors);
+                return;
+            }
+            if (videoId.equals(watchColorsLoadingId)) return;
+            watchColorsLoadingId = videoId;
+            final boolean dark = Utils.isDarkModeEnabled();
+            Utils.runOnBackgroundThread(() -> {
+                final int[] loaded = loadThumbnailColors(videoId, dark);
+                Utils.runOnMainThread(() -> {
+                    if (videoId.equals(watchColorsLoadingId)) watchColorsLoadingId = null;
+                    // Loaded again the next time, as the network may be back.
+                    if (loaded == null) return;
+                    watchColors.put(videoId, loaded);
+                    if (videoId.equals(VideoInformation.getVideoId())) setWatchColors(loaded);
+                });
+            });
+        } catch (Exception ex) {
+            Logger.printException(() -> "updateWatchColors failure", ex);
+        }
+    }
+
+    private static void setWatchColors(int[] colors) {
+        if (currentFragmentRef.get() != WATCH_PAGE) return;
+        View view = viewOf(WATCH_PAGE);
+        PageLight light = view == null ? null : lights.get(view);
+        if (light == null) return;
+        if (colors.length == 0) {
+            // A gray thumbnail.
+            light.fadeOut();
+        } else {
+            light.setColors(colors[0], colors[1]);
+        }
+    }
+
+    /**
+     * @return {@code [primary, accent]}, an empty array if the thumbnail has too little color,
+     *         or null if it could not be loaded.
+     */
+    @Nullable
+    private static int[] loadThumbnailColors(String videoId, boolean dark) {
+        try {
+            HttpURLConnection connection = Requester.openConnection(
+                    "https://i.ytimg.com/vi/" + videoId + "/mqdefault.jpg");
+            connection.setConnectTimeout(THUMBNAIL_TIMEOUT_MS);
+            connection.setReadTimeout(THUMBNAIL_TIMEOUT_MS);
+            if (connection.getResponseCode() != Requester.HTTP_STATUS_CODE_SUCCESS) return null;
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inSampleSize = THUMBNAIL_SAMPLE_SIZE;
+            Bitmap bitmap;
+            // Not disconnected, as other thumbnails are loaded from the same host.
+            try (InputStream stream = connection.getInputStream()) {
+                bitmap = BitmapFactory.decodeStream(stream, null, options);
+            }
+            if (bitmap == null) return null;
+            final int width = bitmap.getWidth();
+            final int height = bitmap.getHeight();
+            int[] pixels = new int[width * height];
+            bitmap.getPixels(pixels, 0, width, 0, 0, width, height);
+            bitmap.recycle();
+            int[] colors = new int[2];
+            // No glow is drawn over the thumbnail.
+            return AmbientColorMath.pageColors(pixels, new int[pixels.length], width, height, false, dark, colors)
+                    ? colors : new int[0];
+        } catch (IOException ex) {
+            Logger.printDebug(() -> "Could not load the thumbnail of " + videoId, ex);
+            return null;
         }
     }
 
@@ -710,7 +912,8 @@ public final class PageAmbientColors {
                 if (page == Page.NONE) return;
                 // A page in a page, such as a tab, shows the glow of the surrounding page.
                 if (isInsideLitPage(view)) return;
-                light = new PageLight(view);
+                // The watch page glows with the colors of its video, and not those of the page before.
+                light = new PageLight(view, page != Page.WATCH);
                 lights.put(view, light);
             }
             light.fragmentRef = new WeakReference<>(fragment);
@@ -1583,7 +1786,8 @@ public final class PageAmbientColors {
         private final Paint verticalPaint = new Paint(Paint.DITHER_FLAG);
         private final Paint cornerPaint = new Paint(Paint.DITHER_FLAG);
         private final Paint accentPaint = new Paint(Paint.DITHER_FLAG);
-        private int shaderPrimary, shaderAccent, shaderWidth, shaderHeight;
+        private int shaderPrimary, shaderAccent, shaderWidth;
+        private float shaderReach;
         private boolean shaderDark;
         // The shaders copy these.
         private final int[] verticalColors = new int[VERTICAL_STOPS.length];
@@ -1628,7 +1832,7 @@ public final class PageAmbientColors {
         private StatusBarCover statusBarCover;
         private boolean statusBarCoverAttached;
 
-        PageLight(View root) {
+        PageLight(View root, boolean seeded) {
             rootRef = new WeakReference<>(root);
             original = root.getBackground();
             if (original != null) {
@@ -1637,7 +1841,7 @@ public final class PageAmbientColors {
             root.setBackground(this);
             // A new page, as the home page that is made again when its tab is selected, starts
             // with the colors of the page shown last, and does not fade in from nothing.
-            if (hasSeedColors) {
+            if (seeded && hasSeedColors) {
                 fromPrimary = toPrimary = seedPrimary;
                 fromAccent = toAccent = seedAccent;
                 hasColors = true;
@@ -1712,6 +1916,11 @@ public final class PageAmbientColors {
                     invalidateSelf();
                     return;
                 }
+                if (page == Page.WATCH) {
+                    // The colors of the thumbnail are set once loaded.
+                    invalidateSelf();
+                    return;
+                }
                 final long now = SystemClock.uptimeMillis();
                 for (long delay : page == Page.CHANNEL ? CHANNEL_SAMPLES_MS : FIRST_SAMPLES_MS) {
                     handler.postAtTime(this::sample, firstSamplesToken, now + delay);
@@ -1777,7 +1986,8 @@ public final class PageAmbientColors {
                     if (isHandingOver()) rewrapOverlayViews(root);
                     return;
                 }
-                updateStatusBar(true);
+                // The status bar of the watch page is above the player.
+                if (page != Page.WATCH) updateStatusBar(true);
                 rewrapAroundViews(root);
                 View paneBackground = paneBackgroundRef.get();
                 if (paneBackground != null && paneBackground.getVisibility() == View.VISIBLE
@@ -1866,7 +2076,8 @@ public final class PageAmbientColors {
                 checkThumbnailBlurs(root);
                 clearPageBackgrounds(root, root, root.getWidth() / 2, ThemeUtils.getAppBackgroundColor(), 0);
                 updateStatusBarCover(root);
-                if (isCurrent()) glowAroundPage(root);
+                // Above the content of the watch page is the player.
+                if (isCurrent() && page != Page.WATCH) glowAroundPage(root);
             } catch (Exception ex) {
                 Logger.printException(() -> "clearPageBackgrounds failure", ex);
             }
@@ -1878,6 +2089,7 @@ public final class PageAmbientColors {
                 hidePaneBackground(view);
                 return;
             }
+            if (view != root && hasId(view, WATCH_PANEL_SCRIM_ID)) return;
             if (view != root && page == Page.FEED_COLORED && hasId(view, COLLAPSING_HEADER_CONTAINER_ID)) {
                 findRenderNextHeaderImages(view, root, depth);
             }
@@ -1890,7 +2102,7 @@ public final class PageAmbientColors {
             if (view != root && hasId(view, PARENT_CONTAINER_ID) && view.getWidth() > 0) {
                 minWidth = Math.min(minWidth, view.getWidth() / 2);
             }
-            if (view instanceof ViewGroup && depth <= MAX_SCRIM_DEPTH) hideStatusBarScrims(view);
+            if (view instanceof ViewGroup && depth <= MAX_SCRIM_DEPTH && page != Page.WATCH) hideStatusBarScrims(view);
             final boolean channelToolbar = view != root && page == Page.CHANNEL && isTopToolbar(view, root, minWidth);
             if (channelToolbar || (view != root && hasId(view, FILTER_CONTAINER_ID) && view.getWidth() >= minWidth)
                     || promoBackgrounds.containsKey(view)) {
@@ -2178,13 +2390,16 @@ public final class PageAmbientColors {
             // has no size and nothing to light.
             if (width <= 0 || height <= 0) return;
             boolean dark = Utils.isDarkModeEnabled();
-            final float reach = height * REACH;
+            // The window position the glow starts at.
+            final int origin = glowOrigin(root, rootX, location[1]);
+            final float reach = (height - origin) * REACH;
+            if (reach <= 0) return;
             if (primary != shaderPrimary || accent != shaderAccent || width != shaderWidth
-                    || height != shaderHeight || dark != shaderDark) {
+                    || reach != shaderReach || dark != shaderDark) {
                 shaderPrimary = primary;
                 shaderAccent = accent;
                 shaderWidth = width;
-                shaderHeight = height;
+                shaderReach = reach;
                 shaderDark = dark;
                 // With the light of the corner, about 85% at the top.
                 final int strength = dark ? 0xB8 : 0xA8;
@@ -2228,7 +2443,7 @@ public final class PageAmbientColors {
             }
 
             float dx = rootX - viewWindowX;
-            float dy = -viewWindowY;
+            float dy = origin - viewWindowY;
             if (dy + reach <= bounds.top || dy >= bounds.bottom) return;
 
             // A page that is not lit, as the search page, slides in over this one below the status
@@ -2298,6 +2513,31 @@ public final class PageAmbientColors {
             }
         }
 
+        private WeakReference<View> playerRef = new WeakReference<>(null);
+        private final int[] playerLocation = new int[2];
+
+        /**
+         * @return The window position the glow starts at: the top of the window, or below the
+         *         player of the watch page. The player is not above the content of the page in the
+         *         layout of a tablet, and there it starts at the top of the content.
+         */
+        private int glowOrigin(View root, int rootX, int rootY) {
+            if (page != Page.WATCH) return 0;
+            View player = playerRef.get();
+            if (player == null || !player.isAttachedToWindow()) {
+                View parent = parentOf(root);
+                player = parent == null || WATCH_PLAYER_ID == 0 ? null : parent.findViewById(WATCH_PLAYER_ID);
+                if (player == null) return rootY;
+                playerRef = new WeakReference<>(player);
+            }
+            if (!player.isShown()) return rootY;
+            player.getLocationInWindow(playerLocation);
+            final int overlap = Math.min(playerLocation[0] + player.getWidth(), rootX + root.getWidth())
+                    - Math.max(playerLocation[0], rootX);
+            if (overlap < root.getWidth() / 2) return rootY;
+            return Math.max(rootY, playerLocation[1] + Math.round(player.getHeight() * player.getScaleY()));
+        }
+
         @Override
         public void draw(@NonNull Canvas canvas) {
             keepCallback(original, this);
@@ -2315,7 +2555,9 @@ public final class PageAmbientColors {
             } else {
                 drawnInlinePlayerClip.setEmpty();
             }
-            if (handingOver) {
+            // The content of the watch page has no background of its own, and its page colored backgrounds
+            // are see-through: the page under the watch page would show through them.
+            if (handingOver || page == Page.WATCH) {
                 fillPaint.setColor(ThemeUtils.getAppBackgroundColor() | 0xFF000000);
                 canvas.drawRect(getBounds(), fillPaint);
             }
@@ -2612,6 +2854,8 @@ public final class PageAmbientColors {
 
         /** The colors of the page shown, which a new page starts with. */
         private void rememberColors() {
+            // The colors of a video are not those of a page.
+            if (page == Page.WATCH) return;
             hasSeedColors = true;
             seedPrimary = toPrimary;
             seedAccent = toAccent;
@@ -2937,6 +3181,19 @@ public final class PageAmbientColors {
         boolean drewUnlit();
     }
 
+    /**
+     * @return The glow drawn over the background of the view. A view of the watch page has the glow of the
+     *         watch page only, also while the page under it glows, as while the player leaves to the miniplayer.
+     */
+    @Nullable
+    private static PageLight lightOver(View view) {
+        View watch = viewOf(WATCH_PAGE);
+        if (watch == null || !isInside(view, watch)) return shownLight();
+        PageLight light = lights.get(watch);
+        return light != null && light.isLit() && light.hasColors && (light.isCurrent() || light.isHandingOver())
+                ? light : null;
+    }
+
     /** Views drawn before the page had its glow, as when the app starts, are drawn again. */
     private static void redrawUnlit(@Nullable View view) {
         if (view != null && view.getBackground() instanceof Overlay overlay && overlay.drewUnlit()) {
@@ -2979,7 +3236,7 @@ public final class PageAmbientColors {
         if (original != null) {
             original.setBounds(bounds);
         }
-        PageLight light = shownLight();
+        PageLight light = view == null ? null : lightOver(view);
         if (view == null || light == null) {
             if (original != null) original.draw(canvas);
             return;

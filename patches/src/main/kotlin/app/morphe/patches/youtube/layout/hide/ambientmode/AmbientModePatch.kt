@@ -110,7 +110,7 @@ private const val DEFAULT_CINEMATIC_CONTAINER_RENDERER =
 
 val ambientModePatch = patch(
     name = "Ambient mode",
-    description = "Adds Enhanced Ambient mode, Shorts ambient mode, ambient colors for the home page and channel pages, and options to force Ambient mode on, bypass its power saving restrictions, and disable it entirely or in fullscreen.",
+    description = "Adds Enhanced Ambient mode, Shorts ambient mode, ambient colors for the home page, channel pages and the watch page, and options to force Ambient mode on, bypass its power saving restrictions, and disable it entirely or in fullscreen.",
 ) {
     dependsOn(
         settingsPatch,
@@ -256,7 +256,7 @@ val ambientModePatch = patch(
 
         //
         // Interface ambient colors (home feeds, channel pages, the search pages, the pages of the 'You' tab, playlists
-        // and the comments opened from a notification).
+        // and the comments opened from a notification). The watch page follows the player type and the video id.
         //
         addBrowsePageHook(
             "$EXTENSION_PAGE_AMBIENT_COLORS_CLASS->setBrowsePage(${EXTENSION_BROWSE_PAGE_INTERFACE}Ljava/lang/String;)V"
