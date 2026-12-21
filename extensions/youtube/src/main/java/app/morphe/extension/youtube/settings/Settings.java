@@ -59,9 +59,7 @@ import app.morphe.extension.youtube.niconicocomments.NiconicoCommentsController.
 import app.morphe.extension.youtube.patches.AddToQueuePatch.NativeQueueAvailability;
 import app.morphe.extension.youtube.patches.AddToQueuePatch.NotLocalQueueAvailability;
 import app.morphe.extension.youtube.patches.AddToQueuePatch.QueueType;
-import app.morphe.extension.youtube.patches.AmbientModePatch.DisableAmbientModeAvailability;
 import app.morphe.extension.youtube.patches.AmbientModePatch.DisableFullscreenAmbientModeAvailability;
-import app.morphe.extension.youtube.patches.AmbientModePatch.EnhancedAmbientModeAvailability;
 import app.morphe.extension.youtube.patches.AutoplayRule;
 import app.morphe.extension.youtube.patches.BackgroundPlaybackPatch.AutoPauseOnLockMode;
 import app.morphe.extension.youtube.patches.ChangeFormFactorPatch.FormFactor;
@@ -654,7 +652,7 @@ public class Settings extends SharedYouTubeSettings {
 
     // Ambient mode (Player)
     public static final BooleanSetting ENHANCED_AMBIENT_MODE = new BooleanSetting("morphe_enhanced_ambient_mode", FALSE, true,
-            new EnhancedAmbientModeAvailability());
+            () -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q);
     public static final EnumSetting<AmbientPlacement> ENHANCED_AMBIENT_MODE_PLACEMENT = new EnumSetting<>("morphe_enhanced_ambient_mode_placement", AmbientPlacement.EVERYWHERE, parent(ENHANCED_AMBIENT_MODE));
     public static final IntegerSetting ENHANCED_AMBIENT_MODE_STRENGTH = new IntegerSetting("morphe_enhanced_ambient_mode_strength", 60, parent(ENHANCED_AMBIENT_MODE));
     public static final IntegerSetting ENHANCED_AMBIENT_MODE_SMOOTHING = new IntegerSetting("morphe_enhanced_ambient_mode_smoothing", 2, parent(ENHANCED_AMBIENT_MODE));
@@ -665,8 +663,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final EnumSetting<BatterySaving> ENHANCED_AMBIENT_MODE_BATTERY_SAVING = new EnumSetting<>("morphe_enhanced_ambient_mode_battery_saving", BatterySaving.OFF, true, parent(ENHANCED_AMBIENT_MODE));
     public static final BooleanSetting SHORTS_AMBIENT_MODE = new BooleanSetting("morphe_shorts_ambient_mode", FALSE);
     public static final BooleanSetting INTERFACE_AMBIENT_COLORS = new BooleanSetting("morphe_interface_ambient_colors", FALSE, true);
-    public static final BooleanSetting WATCH_PAGE_AMBIENT_COLORS = new BooleanSetting("morphe_watch_page_ambient_colors", FALSE, true, parentNot(ENHANCED_AMBIENT_MODE));
-    public static final BooleanSetting DISABLE_AMBIENT_MODE = new BooleanSetting("morphe_disable_ambient_mode", FALSE, true, new DisableAmbientModeAvailability());
+    public static final BooleanSetting WATCH_PAGE_AMBIENT_COLORS = new BooleanSetting("morphe_watch_page_ambient_colors", FALSE, true);
+    public static final BooleanSetting DISABLE_AMBIENT_MODE = new BooleanSetting("morphe_disable_ambient_mode", FALSE, true, parentNot(ENHANCED_AMBIENT_MODE));
     public static final BooleanSetting BYPASS_AMBIENT_MODE_RESTRICTIONS = new BooleanSetting("morphe_bypass_ambient_mode_restrictions", FALSE, false, parentNot(DISABLE_AMBIENT_MODE));
     public static final BooleanSetting DISABLE_FULLSCREEN_AMBIENT_MODE = new BooleanSetting("morphe_disable_fullscreen_ambient_mode", FALSE, true, new DisableFullscreenAmbientModeAvailability());
 

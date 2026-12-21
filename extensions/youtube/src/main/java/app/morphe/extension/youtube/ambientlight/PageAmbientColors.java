@@ -9,6 +9,7 @@
 package app.morphe.extension.youtube.ambientlight;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -31,6 +32,7 @@ import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.support.v7.widget.RecyclerView;
 import android.util.LruCache;
@@ -67,6 +69,7 @@ import app.morphe.extension.shared.patches.ElementHostsPatch;
 import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.theme.ThemeUtils;
 import app.morphe.extension.shared.ui.TranslucentDrawable;
+import app.morphe.extension.youtube.patches.AmbientModePatch;
 import app.morphe.extension.youtube.patches.VideoInformation;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.NavigationBar;
@@ -250,6 +253,8 @@ public final class PageAmbientColors {
     private static final int WATCH_PANEL_SCRIM_ID = ResourceUtils.getIdentifier(ResourceType.ID, "watch_panel_scrim");
     /** The page the watch page was opened over, which is shown again once the player leaves the watch page. */
     private static WeakReference<Object> pageBehindWatchRef = new WeakReference<>(null);
+    /** The Ambient mode toggle of the player flyout menu. */
+    private static volatile boolean ambientModeToggle = true;
     /** The content of the watch page is made after the player is maximized, so it is looked for again a few times. */
     private static final long[] WATCH_CONTENT_RETRY_DELAYS_MS = {100, 300, 600, 1000, 2000};
     private static final Object watchContentRetryToken = new Object();
@@ -689,20 +694,43 @@ public final class PageAmbientColors {
     }
 
     /**
-     * @return If YouTube's own Ambient mode is replaced by the glow of the watch page.
+     * Injection point. Called when the app resumes and whenever the Ambient mode toggle of the player flyout menu
+     * changes. While it is on, YouTube's own Ambient mode lights the watch page in place of the glow.
      */
-    public static boolean replacesAmbientMode() {
-        return WATCH_ENABLED;
+    public static void setAmbientModeToggle(@Nullable Boolean enabled) {
+        if (!WATCH_ENABLED || enabled == null || enabled == ambientModeToggle) return;
+
+        ambientModeToggle = enabled;
+        handler.post(PageAmbientColors::updateWatchPage);
     }
 
     /**
-     * @return If the player is on the watch page, or on its way to fullscreen, where the watch page stays the page shown.
+     * @return If YouTube's own Ambient mode lights the watch page: its toggle in the player flyout menu is on,
+     * it is not disabled in the settings and battery saver does not turn it off.
+     */
+    private static boolean isAmbientModeOn() {
+        if (!ambientModeToggle || Settings.DISABLE_AMBIENT_MODE.get()) return false;
+        try {
+            return !AmbientModePatch.bypassAmbientModeRestrictions(
+                    (PowerManager) Utils.getContext().getSystemService(Context.POWER_SERVICE));
+        } catch (Exception ex) {
+            Logger.printException(() -> "isAmbientModeOn failure", ex);
+            return true;
+        }
+    }
+
+    /**
+     * @return If the player is on the watch page, or on its way to fullscreen, where the watch page stays the page shown,
+     * and the watch page glows.
      */
     private static boolean isWatchPageShown() {
         if (!WATCH_ENABLED) return false;
         PlayerType type = PlayerType.getCurrent();
-        return (type == PlayerType.WATCH_WHILE_MAXIMIZED || type == PlayerType.WATCH_WHILE_FULLSCREEN
-                || type == PlayerType.WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN);
+        if (type != PlayerType.WATCH_WHILE_MAXIMIZED && type != PlayerType.WATCH_WHILE_FULLSCREEN
+                && type != PlayerType.WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN) {
+            return false;
+        }
+        return !isAmbientModeOn();
     }
 
     /**
@@ -737,86 +765,6 @@ public final class PageAmbientColors {
         fragmentViews.put(WATCH_PAGE, new WeakReference<>(content));
         showPage(WATCH_PAGE, Page.WATCH);
         updateWatchColors();
-        handler.postDelayed(PageAmbientColors::probeWatchPage, 3000);
-    }
-
-    // TEMPORARY probe of the watch page, removed before the pull request.
-    private static void probeWatchPage() {
-        try {
-            if (currentFragmentRef.get() != WATCH_PAGE) return;
-            View root = viewOf(WATCH_PAGE);
-            if (root == null) return;
-            View window = root.getRootView();
-            int[] loc = new int[2];
-            root.getLocationInWindow(loc);
-            final int rootTop = loc[1];
-            Logger.printDebug(() -> "Watch probe root " + describe(root) + " window " + window.getWidth() + "x" + window.getHeight());
-            final int x = window.getWidth() / 2;
-            for (int dy : new int[]{20, 200, 400, 550}) {
-                final int y = rootTop + dy;
-                StringBuilder out = new StringBuilder("Watch probe y=" + y + ":");
-                probeAt(window, x, y, 0, out);
-                Logger.printDebug(out::toString);
-            }
-            // The status bar
-            StringBuilder out = new StringBuilder("Watch probe y=40:");
-            probeAt(window, x, 40, 0, out);
-            Logger.printDebug(out::toString);
-        } catch (Exception ex) {
-            Logger.printException(() -> "probeWatchPage failure", ex);
-        }
-    }
-
-    private static void probeAt(View view, int x, int y, int depth, StringBuilder out) {
-        if (depth > 60 || view.getVisibility() != View.VISIBLE) return;
-        int[] loc = new int[2];
-        view.getLocationInWindow(loc);
-        if (x < loc[0] || y < loc[1] || x >= loc[0] + view.getWidth() || y >= loc[1] + view.getHeight()) return;
-        Drawable background = view.getBackground();
-        StringBuilder drawables = new StringBuilder();
-        if (view instanceof ViewGroup group && !(view instanceof RecyclerView)) {
-            try {
-                for (Drawable drawable : app.morphe.extension.youtube.shared.LithoMountedDrawables.find(group)) {
-                    Rect b = drawable.getBounds();
-                    if (b.contains(x - loc[0], y - loc[1])) drawables.append(" litho[").append(drawableInfo(drawable)).append(' ').append(b.toShortString()).append(']');
-                }
-            } catch (Exception ignored) {
-            }
-        }
-        if (background != null || drawables.length() > 0 || depth < 4) {
-            out.append("\n  ").append(depth).append(' ').append(describe(view)).append(" [").append(loc[0]).append(',').append(loc[1])
-                    .append(' ').append(view.getWidth()).append('x').append(view.getHeight()).append("] a=").append(view.getAlpha())
-                    .append(" bg=").append(background == null ? "-" : drawableInfo(background)).append(drawables);
-        }
-        if (view instanceof ViewGroup group) {
-            for (int i = 0; i < group.getChildCount(); i++) probeAt(group.getChildAt(i), x, y, depth + 1, out);
-        }
-    }
-
-    private static String describe(View view) {
-        String id = "";
-        try {
-            if (view.getId() != View.NO_ID) id = "#" + view.getResources().getResourceEntryName(view.getId());
-        } catch (Exception ignored) {
-        }
-        return view.getClass().getSimpleName() + id;
-    }
-
-    private static String drawableInfo(Drawable drawable) {
-        String info = drawable.getClass().getSimpleName() + " a=" + drawable.getAlpha();
-        if (drawable instanceof ColorDrawable color) info += " #" + Integer.toHexString(color.getColor());
-        if (drawable instanceof GradientDrawable gradient) {
-            int[] colors = gradient.getColors();
-            if (colors != null) {
-                StringBuilder c = new StringBuilder();
-                for (int value : colors) c.append(' ').append(Integer.toHexString(value));
-                info += " grad" + c;
-            } else if (gradient.getColor() != null) {
-                info += " #" + Integer.toHexString(gradient.getColor().getDefaultColor());
-            }
-        }
-        if (drawable instanceof Overlay overlay && overlay.original() != null) info += " (" + drawableInfo(overlay.original()) + ")";
-        return info;
     }
 
     private static void leaveWatchPage() {
