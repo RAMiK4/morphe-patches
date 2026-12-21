@@ -150,6 +150,12 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   kullanılamaz); ikisi kapalıysa normal ambient çalışmaya devam. `PageAmbientColors`'ta `PAGES_ENABLED`/`WATCH_ENABLED` ayrımı;
   durum çubuğu için `AbovePlayerLight` (decor overlay, oynatıcının üstü). `9875a14da` geçici tanı (`probeWatchPage`, 3 sn sonra
   izleme sayfası görünüm/arka plan dökümü): PR öncesi silinecek. Test: yt-morphe run 50852126435.
+- **b266 testi:** genel iyi, durum çubuğu renkli; tanı dökümünde koyu şerit yok. Yeni istek → `c99cf1fac` (tanı silindi):
+  oynatıcı menüsündeki Ambient mode anahtarı yine çalışsın: `AmbientModeToggleFingerprint` kancası `PageAmbientColors.
+  setAmbientModeToggle`'ı da çağırıyor; anahtar açıkken (ve Disable ambient mode kapalı, pil tasarrufu kısıtlamıyorsa)
+  YouTube ambient'i, kapalıyken bizim ışığımız. YouTube ambient'ini kapatma kaldırıldı (`AmbientModePatch.java` upstream hâli).
+  Ayarlar: availability dışlaması kaldırıldı, ikisi de seçilebilir; `WatchPageLightSwitchPreference` (iki anahtarın tag'i)
+  biri açılınca diğerini `save(false)` ile kapatıyor. Test: yt-morphe run 50866780663 (b267).
 
 ### 2026-12-19: YT Music Samples sekmesini geri getirme, RLX'ten Morphe'ye (PR hazır, test bekliyor)
 
