@@ -130,7 +130,7 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-21: Watch page ambient colors (test bekliyor)
+### 2026-12-21: Watch page ambient colors (PR hazır)
 
 - **İstek:** Interface ambient colors izleme sayfasına da gelsin. Upstream'de izleme sayfası için başka katkıcının "Enhanced Ambient
   mode"u (`AmbientLightController`, videodan canlı ışık) zaten var; kullanıcı **statik yumuşak ışık** seçti.
@@ -156,6 +156,8 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   YouTube ambient'i, kapalıyken bizim ışığımız. YouTube ambient'ini kapatma kaldırıldı (`AmbientModePatch.java` upstream hâli).
   Ayarlar: availability dışlaması kaldırıldı, ikisi de seçilebilir; `WatchPageLightSwitchPreference` (iki anahtarın tag'i)
   biri açılınca diğerini `save(false)` ile kapatıyor. Test: yt-morphe run 50866780663 (b267).
+- **b267 onaylandı** (her şey çalışıyor). PR dalı **`feat/watch-page-ambient-colors`** (`034d37bf9`, tek commit, upstream
+  `dev` `eec12818f`, tanı kodu yok, ayar varsayılan kapalı). Kullanıcı compare linkinden PR açacak.
 
 ### 2026-12-19: YT Music Samples sekmesini geri getirme, RLX'ten Morphe'ye (PR hazır, test bekliyor)
 
