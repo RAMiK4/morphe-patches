@@ -163,6 +163,7 @@ val ambientModePatch = patch(
                     noTitleUnsortedPreferenceCategory(
                         SwitchPreference("morphe_shorts_ambient_mode", summary = true),
                         SwitchPreference("morphe_interface_ambient_colors", summary = true),
+                        SwitchPreference("morphe_watch_page_ambient_colors", summary = true),
                         SwitchPreference("morphe_bypass_ambient_mode_restrictions", summary = true),
                         SwitchPreference("morphe_disable_ambient_mode"),
                         SwitchPreference("morphe_disable_fullscreen_ambient_mode")
@@ -256,7 +257,8 @@ val ambientModePatch = patch(
 
         //
         // Interface ambient colors (home feeds, channel pages, the search pages, the pages of the 'You' tab, playlists
-        // and the comments opened from a notification). The watch page follows the player type and the video id.
+        // and the comments opened from a notification).
+        // Watch page ambient colors follow the player type and the video id, and need no hooks of their own.
         //
         addBrowsePageHook(
             "$EXTENSION_PAGE_AMBIENT_COLORS_CLASS->setBrowsePage(${EXTENSION_BROWSE_PAGE_INTERFACE}Ljava/lang/String;)V"

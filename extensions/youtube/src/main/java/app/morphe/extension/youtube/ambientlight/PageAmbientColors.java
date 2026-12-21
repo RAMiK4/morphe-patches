@@ -80,8 +80,8 @@ import app.morphe.extension.youtube.shared.PlayerType;
  * The search pages, the 'You' tab and its pages, such as the history, the playlists and the downloads,
  * the notifications, the comments a notification opens, the messages and the list of all the
  * subscribed channels glow with the colors of the feed.
- * The watch page glows below the player with the colors of the thumbnail of the video, unless
- * the Enhanced Ambient mode lights it.
+ * With its own setting, the watch page glows below the player with the colors of the thumbnail
+ * of the video, in place of YouTube's own Ambient mode.
  * YouTube's own glow of a page, such as the one of the 'You' tab with the color of the avatar,
  * is hidden, so all pages glow alike.
  * The glow is the background of the whole page with all its tabs, and the page colored
@@ -104,8 +104,12 @@ public final class PageAmbientColors {
         WATCH
     }
 
-    /** The setting needs an app restart, so it is read once. */
-    private static final boolean ENABLED = Settings.INTERFACE_AMBIENT_COLORS.get();
+    /** The settings need an app restart, so they are read once. */
+    private static final boolean PAGES_ENABLED = Settings.INTERFACE_AMBIENT_COLORS.get();
+    /** Enhanced Ambient mode lights the watch page in its own way, and only one of them can be on. */
+    private static final boolean WATCH_ENABLED = Settings.WATCH_PAGE_AMBIENT_COLORS.get()
+            && !AmbientLightController.replacesAmbientMode();
+    private static final boolean ENABLED = PAGES_ENABLED || WATCH_ENABLED;
 
     private static final String[] FEED_BROWSE_IDS = {
             "FEwhat_to_watch", "FEsubscriptions", "FEtrending", "FEexplore"
@@ -558,7 +562,7 @@ public final class PageAmbientColors {
     private static volatile boolean feedTabLeft;
 
     static {
-        if (ENABLED) {
+        if (PAGES_ENABLED) {
             NavigationBar.addOnNavigationButtonChangedListener(button -> Utils.runOnMainThread(() -> {
                 final boolean feed = button == NavigationBar.NavigationButton.HOME
                         || button == NavigationBar.NavigationButton.SUBSCRIPTIONS;
@@ -572,6 +576,8 @@ public final class PageAmbientColors {
                 }
                 invalidateToolbar();
             }));
+        }
+        if (WATCH_ENABLED) {
             PlayerType.getOnChange().addObserver(type -> Utils.runOnMainThreadNowOrLater(PageAmbientColors::updateWatchPage));
             VideoInformation.onVideoIdChange.addObserver(videoId -> Utils.runOnMainThreadNowOrLater(PageAmbientColors::updateWatchColors));
         }
@@ -604,14 +610,14 @@ public final class PageAmbientColors {
      *         of the theme are drawn with the glow.
      */
     public static boolean hasTransparentTopBar() {
-        return ENABLED && !feedTabLeft && shownPage == Page.FEED;
+        return PAGES_ENABLED && !feedTabLeft && shownPage == Page.FEED;
     }
 
     /**
      * Injection point. Called with every browse page that is shown, including cached ones.
      */
     public static void setBrowsePage(NavigationBar.BrowsePage fragment, @Nullable String browseId) {
-        if (!ENABLED) return;
+        if (!PAGES_ENABLED) return;
         if (fragment != currentFragmentRef.get()) {
             // A page hidden below another one, as the home feed below the search page,
             // is given its browse id again when the app returns from the background.
@@ -627,7 +633,7 @@ public final class PageAmbientColors {
      * Injection point. Called when the search results are shown, which are not a browse page.
      */
     public static void setSearchResultsPage(NavigationBar.SearchResultsPage fragment) {
-        if (!ENABLED) return;
+        if (!PAGES_ENABLED) return;
         showPage(fragment, Page.FEED_COLORED);
     }
 
@@ -683,14 +689,20 @@ public final class PageAmbientColors {
     }
 
     /**
+     * @return If YouTube's own Ambient mode is replaced by the glow of the watch page.
+     */
+    public static boolean replacesAmbientMode() {
+        return WATCH_ENABLED;
+    }
+
+    /**
      * @return If the player is on the watch page, or on its way to fullscreen, where the watch page stays the page shown.
-     *         Not while the Enhanced Ambient mode lights the watch page.
      */
     private static boolean isWatchPageShown() {
+        if (!WATCH_ENABLED) return false;
         PlayerType type = PlayerType.getCurrent();
         return (type == PlayerType.WATCH_WHILE_MAXIMIZED || type == PlayerType.WATCH_WHILE_FULLSCREEN
-                || type == PlayerType.WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN)
-                && !AmbientLightController.lightsWatchPage();
+                || type == PlayerType.WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN);
     }
 
     /**
@@ -705,11 +717,6 @@ public final class PageAmbientColors {
                 if (!shown) showWatchPage(0);
             } else if (shown) {
                 leaveWatchPage();
-            }
-            if (AmbientLightController.lightsWatchPage() && fragmentPages.get(WATCH_PAGE) == Page.WATCH) {
-                // The light of the Enhanced Ambient mode shows through the page, which is not filled then.
-                fragmentPages.put(WATCH_PAGE, Page.NONE);
-                apply(WATCH_PAGE);
             }
         } catch (Exception ex) {
             Logger.printException(() -> "updateWatchPage failure", ex);
@@ -856,7 +863,7 @@ public final class PageAmbientColors {
      * subscriptions with no channel, after its background color is set.
      */
     public static void setPromoBackground(View view) {
-        if (!ENABLED) return;
+        if (!PAGES_ENABLED) return;
         try {
             promoBackgrounds.put(view, Boolean.TRUE);
         } catch (Exception ex) {
@@ -868,7 +875,7 @@ public final class PageAmbientColors {
      * Injection point. The view the search page created, which is made again every time it is opened.
      */
     public static void onSearchViewCreated(Object fragment, @Nullable View view) {
-        if (!ENABLED || view == null) return;
+        if (!PAGES_ENABLED || view == null) return;
         fragmentViews.put(fragment, new WeakReference<>(view));
         showPage(fragment, Page.FEED_COLORED);
     }
@@ -877,13 +884,13 @@ public final class PageAmbientColors {
      * Injection point. The view the downloads page created, which is not a browse page.
      */
     public static void onDownloadsViewCreated(Object fragment, @Nullable View view) {
-        if (!ENABLED || view == null) return;
+        if (!PAGES_ENABLED || view == null) return;
         fragmentViews.put(fragment, new WeakReference<>(view));
         showPage(fragment, Page.FEED_COLORED);
     }
 
     private static void onViewCreated(Object fragment, @Nullable View view) {
-        if (!ENABLED || view == null) return;
+        if (!PAGES_ENABLED || view == null) return;
         try {
             fragmentViews.put(fragment, new WeakReference<>(view));
             Utils.runOnMainThreadNowOrLater(() -> apply(fragment));
@@ -1983,9 +1990,13 @@ public final class PageAmbientColors {
                     // The page left with back is still drawn while the next one slides in, and
                     // the app sets some of its backgrounds again, as the loading frame filled
                     // with the page color, which would cover its glow until it is cleared again.
-                    if (isHandingOver()) rewrapOverlayViews(root);
+                    if (isHandingOver()) {
+                        rewrapOverlayViews(root);
+                        updateAbovePlayer(root);
+                    }
                     return;
                 }
+                updateAbovePlayer(root);
                 // The status bar of the watch page is above the player.
                 if (page != Page.WATCH) updateStatusBar(true);
                 rewrapAroundViews(root);
@@ -2296,6 +2307,56 @@ public final class PageAmbientColors {
         void invalidateStatusBarCover() {
             if (statusBarCoverAttached && statusBarCover != null) {
                 statusBarCover.invalidateSelf();
+            }
+            if (abovePlayerLight != null) abovePlayerLight.invalidateSelf();
+        }
+
+        /** The status bar above the player of the watch page, which shows the glow too. */
+        @Nullable
+        private AbovePlayerLight abovePlayerLight;
+        private final Rect abovePlayerBounds = new Rect();
+
+        /**
+         * The player moves on its way to the miniplayer and to fullscreen, without a layout of the page.
+         */
+        private void updateAbovePlayer(View root) {
+            if (page != Page.WATCH) return;
+            abovePlayerBounds.setEmpty();
+            View player = playerRef.get();
+            if (player != null && player.isShown()) {
+                player.getLocationInWindow(playerLocation);
+                if (playerLocation[1] > 0) {
+                    abovePlayerBounds.set(0, 0, root.getRootView().getWidth(), playerLocation[1]);
+                }
+            }
+            if (abovePlayerLight == null) {
+                if (abovePlayerBounds.isEmpty()) return;
+                abovePlayerLight = new AbovePlayerLight();
+                // Over the whole window, as the status bar is not a part of the page.
+                root.getRootView().getOverlay().add(abovePlayerLight);
+            }
+            if (!abovePlayerLight.getBounds().equals(abovePlayerBounds)) {
+                abovePlayerLight.setBounds(abovePlayerBounds);
+            }
+        }
+
+        private final class AbovePlayerLight extends TranslucentDrawable {
+            private final Paint paint = new Paint();
+
+            @Override
+            public void draw(@NonNull Canvas canvas) {
+                Rect bounds = getBounds();
+                if (bounds.isEmpty() || page != Page.WATCH || !hasColors || (!isCurrent() && !isHandingOver())) {
+                    return;
+                }
+                float fraction = Math.min(1f, (SystemClock.uptimeMillis() - fadeStart) / (float) FADE_MS);
+                final int primary = mix(fromPrimary, toPrimary, fraction);
+                // As strong as the top of the glow below the player.
+                final int strength = Utils.isDarkModeEnabled() ? 0xB8 : 0xA8;
+                paint.setColor(ThemeUtils.getAppBackgroundColor() | 0xFF000000);
+                canvas.drawRect(bounds, paint);
+                paint.setColor(withAlpha(primary, strength));
+                canvas.drawRect(bounds, paint);
             }
         }
 

@@ -502,13 +502,6 @@ public final class AmbientLightController {
     private static final Map<View, Boolean> renderNextViews = new WeakHashMap<>();
 
     /**
-     * @return If the light fills the watch page, which the glow of the Interface ambient colors then leaves to it.
-     */
-    static boolean lightsWatchPage() {
-        return ENABLED && Settings.ENHANCED_AMBIENT_MODE_PLACEMENT.get() != AmbientPlacement.FULLSCREEN_ONLY;
-    }
-
-    /**
      * Injection point.
      */
     public static void initialize(ViewGroup controlsOverlay) {
