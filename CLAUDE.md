@@ -130,6 +130,19 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
+### 2026-12-21: Interface ambient colors izleme sayfasında (test bekliyor)
+
+- **İstek:** Interface ambient colors izleme sayfasına da gelsin. Upstream'de izleme sayfası için başka katkıcının "Enhanced Ambient
+  mode"u (`AmbientLightController`, videodan canlı ışık) zaten var; kullanıcı **statik yumuşak ışık** seçti.
+- **Dal `claude/peaceful-davinci-vs1593`** (`8039a33a6`, tek commit, upstream `dev` `c1f244e7c`). Ayrı ayar yok,
+  `morphe_interface_ambient_colors` kapsamı genişledi (açıklama güncellendi). `PageAmbientColors`'ta `Page.WATCH`: kök
+  `video_metadata_layout` (21.50 `NextGenWatchLayout`; oynatıcı `watch_player`, paneller ayrı `engagement_panel_wrapper`'da, YouTube'un
+  ambient'i `watch_player_background`). Işık oynatıcının altından başlıyor (`glowOrigin`), sayfaya opak sayfa rengi dolgusu
+  (arkadaki sayfa görünmesin). Renk: `i.ytimg.com/vi/<id>/mqdefault.jpg` (inSampleSize 4) + `AmbientColorMath.pageColors`, video başına
+  önbellek. `PlayerType` MAXIMIZED/FULLSCREEN'de izleme sayfası "geçerli" sayfa, çıkınca arkadaki sayfa (izleme sayfasındayken gelen
+  browse id, ör. kanal, oraya yazılıyor). Enhanced izleme sayfasını aydınlatıyorsa (`AmbientLightController.lightsWatchPage`) devre dışı.
+  Yerel javac temiz. Test: yt-morphe run 50831573803 (publish kapalı, `test-build`).
+
 ### 2026-12-19: YT Music Samples sekmesini geri getirme, RLX'ten Morphe'ye (PR hazır, test bekliyor)
 
 - **Kaynak:** rlx-patches `d48dd9d0` "Restore Samples tab" (RLX'te ayrı yama, varsayılan açık; Morphe issue 5583 "not planned"
