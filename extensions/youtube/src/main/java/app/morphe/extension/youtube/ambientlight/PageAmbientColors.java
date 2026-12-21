@@ -737,6 +737,86 @@ public final class PageAmbientColors {
         fragmentViews.put(WATCH_PAGE, new WeakReference<>(content));
         showPage(WATCH_PAGE, Page.WATCH);
         updateWatchColors();
+        handler.postDelayed(PageAmbientColors::probeWatchPage, 3000);
+    }
+
+    // TEMPORARY probe of the watch page, removed before the pull request.
+    private static void probeWatchPage() {
+        try {
+            if (currentFragmentRef.get() != WATCH_PAGE) return;
+            View root = viewOf(WATCH_PAGE);
+            if (root == null) return;
+            View window = root.getRootView();
+            int[] loc = new int[2];
+            root.getLocationInWindow(loc);
+            final int rootTop = loc[1];
+            Logger.printDebug(() -> "Watch probe root " + describe(root) + " window " + window.getWidth() + "x" + window.getHeight());
+            final int x = window.getWidth() / 2;
+            for (int dy : new int[]{20, 200, 400, 550}) {
+                final int y = rootTop + dy;
+                StringBuilder out = new StringBuilder("Watch probe y=" + y + ":");
+                probeAt(window, x, y, 0, out);
+                Logger.printDebug(out::toString);
+            }
+            // The status bar
+            StringBuilder out = new StringBuilder("Watch probe y=40:");
+            probeAt(window, x, 40, 0, out);
+            Logger.printDebug(out::toString);
+        } catch (Exception ex) {
+            Logger.printException(() -> "probeWatchPage failure", ex);
+        }
+    }
+
+    private static void probeAt(View view, int x, int y, int depth, StringBuilder out) {
+        if (depth > 60 || view.getVisibility() != View.VISIBLE) return;
+        int[] loc = new int[2];
+        view.getLocationInWindow(loc);
+        if (x < loc[0] || y < loc[1] || x >= loc[0] + view.getWidth() || y >= loc[1] + view.getHeight()) return;
+        Drawable background = view.getBackground();
+        StringBuilder drawables = new StringBuilder();
+        if (view instanceof ViewGroup group && !(view instanceof RecyclerView)) {
+            try {
+                for (Drawable drawable : app.morphe.extension.youtube.shared.LithoMountedDrawables.find(group)) {
+                    Rect b = drawable.getBounds();
+                    if (b.contains(x - loc[0], y - loc[1])) drawables.append(" litho[").append(drawableInfo(drawable)).append(' ').append(b.toShortString()).append(']');
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        if (background != null || drawables.length() > 0 || depth < 4) {
+            out.append("\n  ").append(depth).append(' ').append(describe(view)).append(" [").append(loc[0]).append(',').append(loc[1])
+                    .append(' ').append(view.getWidth()).append('x').append(view.getHeight()).append("] a=").append(view.getAlpha())
+                    .append(" bg=").append(background == null ? "-" : drawableInfo(background)).append(drawables);
+        }
+        if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) probeAt(group.getChildAt(i), x, y, depth + 1, out);
+        }
+    }
+
+    private static String describe(View view) {
+        String id = "";
+        try {
+            if (view.getId() != View.NO_ID) id = "#" + view.getResources().getResourceEntryName(view.getId());
+        } catch (Exception ignored) {
+        }
+        return view.getClass().getSimpleName() + id;
+    }
+
+    private static String drawableInfo(Drawable drawable) {
+        String info = drawable.getClass().getSimpleName() + " a=" + drawable.getAlpha();
+        if (drawable instanceof ColorDrawable color) info += " #" + Integer.toHexString(color.getColor());
+        if (drawable instanceof GradientDrawable gradient) {
+            int[] colors = gradient.getColors();
+            if (colors != null) {
+                StringBuilder c = new StringBuilder();
+                for (int value : colors) c.append(' ').append(Integer.toHexString(value));
+                info += " grad" + c;
+            } else if (gradient.getColor() != null) {
+                info += " #" + Integer.toHexString(gradient.getColor().getDefaultColor());
+            }
+        }
+        if (drawable instanceof Overlay overlay && overlay.original() != null) info += " (" + drawableInfo(overlay.original()) + ")";
+        return info;
     }
 
     private static void leaveWatchPage() {
