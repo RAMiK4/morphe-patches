@@ -130,7 +130,7 @@ Bir iş tamamlandığında veya durumu değiştiğinde buraya kısa bir kayıt e
 commit edilir. Kayıtlar en yeni üstte. Devam eden işler ayrıntılı tutulur; PR'ı birleşen veya bırakılan işler
 birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır (dosya ~20 KB'ı geçince toplu temizlik).
 
-### 2026-12-21: Interface ambient colors izleme sayfasında (test bekliyor)
+### 2026-12-21: Watch page ambient colors (test bekliyor)
 
 - **İstek:** Interface ambient colors izleme sayfasına da gelsin. Upstream'de izleme sayfası için başka katkıcının "Enhanced Ambient
   mode"u (`AmbientLightController`, videodan canlı ışık) zaten var; kullanıcı **statik yumuşak ışık** seçti.
@@ -142,6 +142,14 @@ birkaç satıra indirilip ayrıntısı `docs/is-gunlugu-arsiv.md`'ye taşınır 
   önbellek. `PlayerType` MAXIMIZED/FULLSCREEN'de izleme sayfası "geçerli" sayfa, çıkınca arkadaki sayfa (izleme sayfasındayken gelen
   browse id, ör. kanal, oraya yazılıyor). Enhanced izleme sayfasını aydınlatıyorsa (`AmbientLightController.lightsWatchPage`) devre dışı.
   Yerel javac temiz. Test: yt-morphe run 50831573803 (publish kapalı, `test-build`).
+- **İlk test (b265):** Enhanced açıkken ışığımız çekiliyor (tasarım gereği); Enhanced kapatınca kapak renkleri çalıştı. Sorunlar:
+  YouTube'un normal ambient'i açıkken ışıkla üst üste binip "kesik" görünüyor; oynatıcının üstündeki durum çubuğu siyah kalıyor.
+- **Kullanıcı isteği → `4aa1e6870`:** ayrı ayar `morphe_watch_page_ambient_colors` ("Watch page ambient colors", Interface ambient
+  colors'ın hemen altı, varsayılan kapalı). Enhanced ile karşılıklı dışlama (`EnhancedAmbientModeAvailability` /
+  `parentNot(ENHANCED_AMBIENT_MODE)`); açıkken YouTube ambient'i `disableAmbientMode` bayrağıyla kapanıyor (Disable ambient mode da
+  kullanılamaz); ikisi kapalıysa normal ambient çalışmaya devam. `PageAmbientColors`'ta `PAGES_ENABLED`/`WATCH_ENABLED` ayrımı;
+  durum çubuğu için `AbovePlayerLight` (decor overlay, oynatıcının üstü). `9875a14da` geçici tanı (`probeWatchPage`, 3 sn sonra
+  izleme sayfası görünüm/arka plan dökümü): PR öncesi silinecek. Test: yt-morphe run 50852126435.
 
 ### 2026-12-19: YT Music Samples sekmesini geri getirme, RLX'ten Morphe'ye (PR hazır, test bekliyor)
 
