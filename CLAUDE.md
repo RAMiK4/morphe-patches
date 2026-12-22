@@ -75,16 +75,22 @@ Upstream'e (`MorpheApp/morphe-patches`) giden hiçbir dala veya PR'a eklenmez; a
 
 Geçmiş işlerden çıkan, yeni işlerde de geçerli bilgiler.
 
-- **Test APK (her yeni özellik/düzeltmeden sonra sorulmadan hazırlanır):** Kullanıcı Morphe Manager'la yamalanan Actions
-  `.mpp`'lerinde (1.49, Patcher 2.0) açılışta çökme yaşadı. Morphe Patches test derlemeleri **Amoled** varyantıdır
-  (RLX Patches derlemeleri kullanıcının ana Original BBK varyantı içindir), `publish` kapalı, artifact `test-build`,
-  kullanıcının anahtarıyla imzalı. YouTube: `RAMiK4/yt-morphe` `release.yml`, `morphe=RAMiK4/morphe-patches@<dal>`.
-  YouTube Music: `RAMiK4/yt-music-morphe` `release.yml`, aynı `morphe` girdisi + `official_only`.
-  Bu oturumdan yt-morphe'ye push/dispatch izni olmayabilir; o zaman kullanıcıya girdiler verilir.
-- **Test sırası (kullanıcı kararı, 2026-11-13):** Morphe özellik/düzeltme testleri önce **`official_only` işaretli**
-  yapılır: mod ekleri (`addons/morphe`), `extras/` ve YaVoT girmez, dal upstream `dev` üzerinde kalabilir.
-  Her şey yolunda gidince en son aşamada `official_only` kapalı (eklerle) bir test derlemesi yapılır; ekler yalnızca
-  son etikete uyduğundan o derleme için dal gerekirse son etikete taşınır.
+- **Test önce RLX'te (kullanıcı kararı, 2026-12-22):** özellik burada, upstream `dev` üzerindeki çalışma dalında yazılır
+  (Morphe'nin paketleri ve metin dosyalarıyla, RLX kodu olmadan); telefondaki testler RLX Patches derlemesiyle yapılır.
+  Böylece PR dalı baştan hazırdır, kod sonradan taşınmaz.
+  1. `RAMiK4/rlx-patches` `main`'inden `test/<konu>` dalı açılır, özelliğin farkı uygulanır (her düzeltmede dal
+     `main`'den yeniden kurulur, düzeltme her zaman önce buradaki çalışma dalına girer):
+     `git diff --binary $(git merge-base <dal> upstream/dev) <dal> | git apply --3way --index`.
+     Çakışırsa önce RLX en yeni Morphe sürümüyle senkronlanır (`rlx/scripts/merge_upstream.sh`, test dalında).
+  2. Test APK'sı sorulmadan başlatılır: YouTube `RAMiK4/yt-morphe`, YouTube Music `RAMiK4/yt-music-morphe`
+     `release.yml`, `rlx=test/<konu>`, `publish` = false (Original BBK varyantı, artifact `test-build`).
+  3. Kullanıcı onaylayınca PR'dan önce bir kez saf Morphe ile denenir, çünkü bakımcılar RLX'siz dener:
+     `morphe=RAMiK4/morphe-patches@<dal>`, `publish` = false (Amoled varyantı; YouTube Music'te `official_only` de
+     işaretli). Sonra PR hazırlanır.
+  4. Test dalı RLX `main`'ine birleştirilmez: özellik RLX'e Morphe senkronuyla gelir. Önce RLX'te yayınlamak
+     kullanıcının ayrı kararıdır; bakımcılar kodu değiştirirse sonraki senkron çakışabilir.
+  Actions `.mpp`'leri kullanıcının telefonunda Morphe Manager'la açılışta çöktüğü için test yolu bu APK'lardır. Oturumun
+  RLX/yt-morphe izni yoksa `add_repo` ile istenir; olmazsa kullanıcıya girdiler verilir.
 - **Upstream `dev` ucu:** yayınlanmamış commit'ler yamalamayı bozabiliyor (ör. "Series tracking", `HistoryPatch.kt`
   ClassCastException). Böyle olursa test dalı son etikete (`vX.Y.Z-dev.N`) taşınır, PR yine upstream `dev` üzerinde.
 - **Upstream `dev` force-push edilebiliyor:** fetch `+dev:...` ile. `git reset --soft upstream/dev` ile tek commit'e
@@ -142,7 +148,6 @@ commit edilir. Listeye güvenmeden önce PR'ın durumu upstream'den kontrol edil
 
 - **Watch page ambient colors:** upstream PR 6834 açık, bakımcı incelemesi bekleniyor. Dal
   `feat/watch-page-ambient-colors`. Kullanıcı b267'yi onayladı.
-- **Restore Samples tab:** Morphe'de birleşti (6755). Kalan: RLX'teki aynı yama silinecek.
 - **Ana akışta gri kart gövdeleri:** şüpheli upstream `8c62f4886` (RenderNext); dev.13 + yalnız bu commit ile
   derleme yapılmadı. Güncel sürümde sürüp sürmediği bilinmiyor (arşiv: 2026-12-13, issue 6318).
 - **Abonelikler'de uzun kalınca kartlar arası boşluk kapanıyor:** kaynağı belli değil, muhtemelen upstream
