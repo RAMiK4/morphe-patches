@@ -66,7 +66,9 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 - **b91:** geri tuşu sekmenin kendisine tıklar (`onBack`). Ana sayfada ilk geri uyarı gösterir, 3 sn içindeki ikincisi çıkar;
   Ana sayfaya geri tuşuyla gelindiyse tek geri yeter. Uygulama arkadan dönünce sıfırlanır (`hasWindowFocus`). Abonelikler her
   uygulama açılışında albüm ve single'larla başlar, seçim yalnız uygulama kapanana kadar tutulur (ayar kaldırıldı). Nokta her
-  zaman tüm içeriğe bakar. Satırlar 20'şer yüklenir. Run 51828090064, cihazda denenmedi.
+  zaman tüm içeriğe bakar. Satırlar 20'şer yüklenir. Run 51828090064, cihazda onaylandı.
+- **PR'lar:** geri tuşu 7097 (`feat/music-back-opens-home`), Abonelikler 7098 (`feat/music-subscriptions-tab`). Yalın Morphe
+  derlemeleri run 51831345739 ve 51831328574, ikisi de cihazda onaylandı. Açıldıktan sonra kullanılmayan bir import silindi.
 
 ## 2026-12-22 tarihinde taşınan kayıtlar
 
