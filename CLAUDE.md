@@ -147,8 +147,10 @@ commit edilir. Listeye güvenmeden önce PR'ın durumu upstream'den kontrol edil
 `git log refs/remotes/upstream/dev --oneline --grep="(#<numara>)"`.
 
 - **YouTube Music Abonelikler sekmesi:** dal `feat/music-subscriptions-feed` (upstream `dev` `7eb9d3a6e`), RLX test dalı
-  `test/music-subscriptions-feed`. b87 cihazda onaylandı; filtre, kendi simgesi ve Kitaplık'ın solundaki yeri b88'de, test
-  bekleniyor (arşiv: 2026-12-25). Sonra yalın Morphe ile bir derleme, ardından PR metni. PR'dan önce commit'leri birleştir, `Logger.printDebug` satırlarını gözden geçir.
+  `test/music-subscriptions-feed`. b88 cihazda denendi (simgeler onaylandı; filtre değişince liste boş kalıyordu). Düzeltmesi,
+  beklemeden açılış, kaydırınca yükleme, yeni içerik noktası ve geri tuşunun önce Ana sayfayı açması (ayrı commit) b90'da, test
+  bekleniyor (arşiv: 2026-12-25). Sonra yalın Morphe ile bir derleme, ardından PR metni (geri tuşu ayrı PR olabilir). PR'dan
+  önce commit'leri birleştir, `Logger.printDebug` satırlarını gözden geçir.
 - **Watch page ambient colors:** upstream PR 6834 açık, bakımcı incelemesi bekleniyor. Dal
   `feat/watch-page-ambient-colors`. Kullanıcı b267'yi onayladı.
 - **Ana akışta gri kart gövdeleri:** şüpheli upstream `8c62f4886` (RenderNext); dev.13 + yalnız bu commit ile

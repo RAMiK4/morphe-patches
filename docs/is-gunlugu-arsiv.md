@@ -43,6 +43,24 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 - **Doğrulama:** birim testleri; 300 kanalla canlı deneme (18 sn; 300 / 150 / 300 kayıt); sayfa ve filtre yanıtları uygulamanın
   şemasıyla çözüldü; `validateRlxApk` 9.51.51 ile temiz. Diğer desteklenen sürümler denenmedi (APK yok).
 - **Test:** run 51796886660 (b88).
+- **b88 sonucu:** simgeler onaylandı. Hata: çipe dokununca liste, aşağı çekip yenileyene kadar boş kalıyordu. Neden: `aeun.I`
+  dinleyicisini `directExecutor` ile ekliyor, `deliverRows` arka planda çağrıldığı için arayüz kodu yanlış iş parçacığında hata
+  veriyordu. Artık `Utils.runOnMainThread` ile veriliyor (her zaman sıraya konur, liste çizilirken doğrudan çağrılmaz).
+- **Açılış ve sayfalama (b90):** kayıtlı akış varsa sayfa beklemeden açılır, güncelleme arkada sürer; yalnız ilk açılışta en çok
+  6 sn beklenir. Aralık son 92 gün, en az 50 kayıt. Satırlar 50'şer: `RowsRequest` belirteci
+  `morphe_subscriptions:<FILTER|REFRESH|NEXT>:<filtre>:<son satırın zamanı>:<kimliği>`. Bölüm listesinin 2. alanında
+  NextContinuationData (52047593: 1 belirteç, 7 önceden yükle, 8 hemen, 9 en çok N satır kalınca) ve ReloadContinuationData
+  (60487319, aşağı çekme). Güncelleme bitince ilk 50 kaydın kimlikleri değiştiyse liste kendisi yenilenir
+  (`RowsReader.patch_refreshList` → 9.51.51: `aetz` → `aeun.Q`); liste, ilk NEXT isteğiyle tanınır.
+- **Nokta (b90):** `NewEntriesDot`, simgenin ön planında 7dp. En yeni 20 kayıttan biri son bakıştaki ilk 50 kaydın
+  (`morphe_music_subscriptions_seen_entries`, dışa aktarılmaz) içinde değilse görünür; sekme seçilince silinir. Akış saatte en
+  çok bir kez, uygulamanın herhangi bir sayfa isteğiyle arkada güncellenir.
+- **Geri tuşu (b90, ayrı commit):** ayar `morphe_music_back_opens_home` (Morphe'de kapalı, RLX'te açık). 9.51.51: `gdn.v` geri
+  çağrısını yalnız sekmede açık alt sayfa varken etkinleştiriyor. Ana sayfa seçili değilken de etkin kalır; `gdh.b` kökteyse
+  (`jqf.m`) Ana sayfa sekmesine tıklar. Seçili sekme `hmd.g` ile izlenir. Ana sayfa düğmesi gizliyse davranış değişmez.
+- **Doğrulama:** 17 birim testi; 300 kanalla canlı deneme (ilk yükleme 12 sn, sonraki güncelleme 1 sn; 849 kayıt, 17 sayfa);
+  `validateRlxApk` 9.51.51 ile temiz, kancalar DEX'te kontrol edildi. Cihazda denenmedi.
+- **Test:** run 51806625673 (b90).
 
 ## 2026-12-22 tarihinde taşınan kayıtlar
 
