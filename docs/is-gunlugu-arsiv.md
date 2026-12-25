@@ -29,7 +29,20 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
   aşamalarda kayıt; açılışta arka planda hazırlık (en çok saatte bir); 24 iş parçacığı, 300 kayıt. Satıra `menuStyle` (alan 13) = 2
   üç nokta düğmesi. Eksik sanatçı yanıtı kesin tanınıyor: "Top songs" ve benzer sanatçılar rafı da yoksa eksiktir (8 denemeye
   kadar yalnız bunlar yeniden istenir). 300 kanalla: 3. sn'de 17, 15. sn'de 83 albüm/single, ikinci açılış 1 sn.
-- **Test:** run 51785840895 (b87).
+- **Test:** run 51785840895 (b87). Cihazda onaylandı: videolar ve albümler birlikte görünüyor (ilk açılış biraz sürüyor).
+- **Yeni istekler:** filtre (tümü / albüm ve single / video), albüm menüsündeki "Karışık oynat" için simge, sekme
+  Kitaplık'ın solunda, YouTube'dakinden farklı sekme simgesi.
+- **Filtre:** bölüm listesinin başlığında uygulamanın çip çubuğu (`ChipCloudRenderer`, seçim davranışı 4 = hep biri seçili).
+  Çipe dokununca uygulama 120837120 ile sayfanın satırlarını yeniden ister; bu istek `getPage` kancasından değil, istemcinin geri
+  çağrılı metodundan (9.51.51: `xao.d`) geçer. `loadFilter` kendi devam belirtecini (`morphe_subscriptions_<filtre>`) tanıyınca
+  isteği göndermeden satırları kendisi verir (`deliverRows`: önce `wzf.b`, sonra `aaql.kd`). Yanıtta başlık olmamalı, çubuk
+  seçimini kendisi tutar. Seçim `morphe_music_subscriptions_filter` ayarında kalır, yenilenen sayfa onunla açılır. Sınırlar:
+  tümü 300, albüm 150 (her birinin tarihi bir istek), video 300 kayıt.
+- **Simgeler:** `MUSIC_SHUFFLE` uygulamanın simge tablosunda yok, `SHUFFLE` var. Sekme simgesi kendi çizimimiz
+  (`musicnavigationbar/drawable`, seçiliyken dolu): sekme oluşturulurken ve uygulama seçili simgeleri yazarken konur.
+- **Doğrulama:** birim testleri; 300 kanalla canlı deneme (18 sn; 300 / 150 / 300 kayıt); sayfa ve filtre yanıtları uygulamanın
+  şemasıyla çözüldü; `validateRlxApk` 9.51.51 ile temiz. Diğer desteklenen sürümler denenmedi (APK yok).
+- **Test:** run 51796886660 (b88).
 
 ## 2026-12-22 tarihinde taşınan kayıtlar
 
