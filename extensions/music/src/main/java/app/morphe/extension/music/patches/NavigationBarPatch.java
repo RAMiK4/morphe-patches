@@ -39,6 +39,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import app.morphe.extension.music.patches.subscriptions.NewEntriesDot;
 import app.morphe.extension.music.patches.subscriptions.SubscriptionsFeedPatch;
 import app.morphe.extension.music.settings.MusicActivityHook;
 import app.morphe.extension.music.settings.Settings;
@@ -335,6 +336,7 @@ public class NavigationBarPatch {
         ImageView icon = view.findViewById(BUTTON_ICON_ID);
         icon.setImageResource(SUBSCRIPTIONS_ICON_ID);
         subscriptionsIcon = new WeakReference<>(icon);
+        NewEntriesDot.setButtonIcon(icon);
     }
 
     /**
@@ -342,7 +344,10 @@ public class NavigationBarPatch {
      * Called for the icon of every navigation button when the app shows which button is selected.
      */
     public static void setNavigationButtonSelected(View icon, boolean selected) {
-        if (icon == subscriptionsIcon.get()) icon.setSelected(selected);
+        if (icon != subscriptionsIcon.get()) return;
+
+        icon.setSelected(selected);
+        if (selected) NewEntriesDot.update();
     }
 
     /**
