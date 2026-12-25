@@ -146,11 +146,10 @@ arşive sonucu eklenir, sonraki işlerde de geçerli ders **Kalıcı notlar**'a 
 commit edilir. Listeye güvenmeden önce PR'ın durumu upstream'den kontrol edilir:
 `git log refs/remotes/upstream/dev --oneline --grep="(#<numara>)"`.
 
-- **YouTube Music Abonelikler sekmesi:** dal `feat/music-subscriptions-feed` (upstream `dev` `7eb9d3a6e`), RLX test dalı
-  `test/music-subscriptions-feed`. b90 cihazda onaylandı, geri tuşu dışında (yalnız Arama'da çalıştı). Geri tuşunun düzeltmesi,
-  Ana sayfadan çift geriyle çıkış ve sayfanın albümlerle açılması b91'de, test bekleniyor (arşiv: 2026-12-25). Sonra yalın
-  Morphe ile bir derleme, ardından PR metni (geri tuşu ayrı PR olabilir). PR'dan önce commit'leri birleştir,
-  `Logger.printDebug` satırlarını gözden geçir.
+- **YouTube Music Abonelikler sekmesi:** b91 cihazda onaylandı. PR dalı `feat/music-subscriptions-tab` (upstream `dev`
+  `6f44b7e47`, tek commit; eski çalışma dalı `feat/music-subscriptions-feed`). PR kullanıcıya hazırlandı (arşiv: 2026-12-25).
+- **YouTube Music geri tuşu Ana sayfayı açar:** b91 cihazda onaylandı. Ayrı PR dalı `feat/music-back-opens-home` (aynı taban,
+  tek commit). İki dal aynı dosyalara dokunuyor: biri birleşince öbürü güncel `dev`'e taşınır.
 - **Watch page ambient colors:** upstream PR 6834 açık, bakımcı incelemesi bekleniyor. Dal
   `feat/watch-page-ambient-colors`. Kullanıcı b267'yi onayladı.
 - **Ana akışta gri kart gövdeleri:** şüpheli upstream `8c62f4886` (RenderNext); dev.13 + yalnız bu commit ile
