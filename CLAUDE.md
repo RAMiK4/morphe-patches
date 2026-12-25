@@ -147,8 +147,10 @@ commit edilir. Listeye güvenmeden önce PR'ın durumu upstream'den kontrol edil
 `git log refs/remotes/upstream/dev --oneline --grep="(#<numara>)"`.
 
 - **YouTube Music Abonelikler sekmesi:** b91 cihazda onaylandı. PR dalı `feat/music-subscriptions-tab` (upstream `dev`
-  `6f44b7e47`, tek commit; eski çalışma dalı `feat/music-subscriptions-feed`). PR kullanıcıya hazırlandı (arşiv: 2026-12-25).
-- **YouTube Music geri tuşu Ana sayfayı açar:** b91 cihazda onaylandı. Ayrı PR dalı `feat/music-back-opens-home` (aynı taban,
+  `6f44b7e47`, tek commit; eski çalışma dalı `feat/music-subscriptions-feed`), ayar varsayılan açık (kullanıcı kararı). Yalın Morphe
+  ile onaylandı; PR'ı geri tuşundan sonra açılacak (arşiv: 2026-12-25).
+- **YouTube Music geri tuşu Ana sayfayı açar:** b91 cihazda onaylandı. Yalın Morphe ile de onaylandı, ayar varsayılan
+  kapalı, PR'ı önce açılacak. Ayrı PR dalı `feat/music-back-opens-home` (aynı taban,
   tek commit). İki dal aynı dosyalara dokunuyor: biri birleşince öbürü güncel `dev`'e taşınır.
 - **Watch page ambient colors:** upstream PR 6834 açık, bakımcı incelemesi bekleniyor. Dal
   `feat/watch-page-ambient-colors`. Kullanıcı b267'yi onayladı.
