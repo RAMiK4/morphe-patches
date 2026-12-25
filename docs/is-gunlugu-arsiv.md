@@ -61,6 +61,12 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 - **Doğrulama:** 17 birim testi; 300 kanalla canlı deneme (ilk yükleme 12 sn, sonraki güncelleme 1 sn; 849 kayıt, 17 sayfa);
   `validateRlxApk` 9.51.51 ile temiz, kancalar DEX'te kontrol edildi. Cihazda denenmedi.
 - **Test:** run 51806625673 (b90).
+- **b90 sonucu:** filtre, açılış ve nokta onaylandı. Geri tuşu Keşfet, Samples, Abonelikler ve Kitaplık'ta hiçbir şey yapmadı:
+  `hideNavigationButton` sekmenin kendisini (`agfw`) alıyor, kod ise üst görünümüne tıklıyordu.
+- **b91:** geri tuşu sekmenin kendisine tıklar (`onBack`). Ana sayfada ilk geri uyarı gösterir, 3 sn içindeki ikincisi çıkar;
+  Ana sayfaya geri tuşuyla gelindiyse tek geri yeter. Uygulama arkadan dönünce sıfırlanır (`hasWindowFocus`). Abonelikler her
+  uygulama açılışında albüm ve single'larla başlar, seçim yalnız uygulama kapanana kadar tutulur (ayar kaldırıldı). Nokta her
+  zaman tüm içeriğe bakar. Satırlar 20'şer yüklenir. Run 51828090064, cihazda denenmedi.
 
 ## 2026-12-22 tarihinde taşınan kayıtlar
 
