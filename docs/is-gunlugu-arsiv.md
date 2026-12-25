@@ -5,6 +5,24 @@ hiçbir dala eklenmez. `CLAUDE.md`'deki iş günlüğünden taşınan eski kayı
 geçmişi, run numaraları, kod notları) saklanır; yeni işlerin ayrıntısı da buraya yazılır. Oturumlar bu dosyayı otomatik okumaz; eski bir işe dönülürken
 ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 
+### 2026-12-25: YouTube Music Abonelikler sekmesi (cihaz testi bekleniyor)
+
+- **İstek:** YouTube'daki gibi Abonelikler sekmesi: abone olunan sanatçı ve kanalların paylaştıkları tek yerde, doğru
+  biçimde yeniden eskiye, ne zaman paylaşıldığıyla. Testler RLX üzerinde, Amoled varyantla.
+- **Dal `feat/music-subscriptions-feed`** (tek commit). Ayar `morphe_music_show_navigation_bar_subscriptions_button`
+  (varsayılan kapalı, RLX'te `rlx/defaults.json` ile açık). `subscriptionsFeedPatch` ayrı iç yama, `navigationBarPatch` ona bağlı.
+- **Sayfa:** sunucuda olmayan `FEmusic_morphe_subscriptions` kimliği. İstemcinin gönderme metodunun başında (9.51.51: `xao.h`)
+  `SubscriptionsFeedPatch.getPage` yanıtı kendisi üretiyor (`music_page.proto`), sayfayı uygulama normal sayfa gibi çiziyor.
+- **Veri:** abonelik listesi uygulamanın kendi oturumuyla `FEmusic_library_corpus_artists` (kanal kimlikleri 48687626 → 2, devamı
+  52047593 → 1). Videolar RSS `playlist_id=UULF<ana kanal>` (404 = video yok), albüm/EP/single WEB_REMIX sanatçı sayfası,
+  tarihleri RSS `playlist_id=OLAK5uy_...` (`published` ve açıklamadaki "Released on"). Sanatçı sayfası yanıtların yarısından
+  fazlasında albüm raflarını göndermiyor: en çok 4 deneme, eldekilerle birleştirme.
+- **Doğrulama:** birim testleri; 14 gerçek kanalla canlı deneme (ilk açılış 3,9 sn, sonrakiler önbellekten); üretilen sayfa
+  uygulamanın şemasıyla çözüldü; RLX `validateRlxApk` 9.51.51 ile temiz. Oturum açık yanıtlar ve görünüm yalnızca cihazda
+  sınanabilir.
+- **Test:** yt-music-morphe run 51766769849 (b85, publish kapalı). RLX dalını Amoled derlemek için iş akışını değiştirmek
+  gerekmiyor: `morphe=RAMiK4/rlx-patches@<dal>`.
+
 ## 2026-12-22 tarihinde taşınan kayıtlar
 
 Kayıtlar olduğu gibi taşındı; başlıklardaki "açık" / "PR hazır" ifadeleri eski olabilir. Upstream `dev`

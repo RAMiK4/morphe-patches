@@ -146,6 +146,9 @@ arşive sonucu eklenir, sonraki işlerde de geçerli ders **Kalıcı notlar**'a 
 commit edilir. Listeye güvenmeden önce PR'ın durumu upstream'den kontrol edilir:
 `git log refs/remotes/upstream/dev --oneline --grep="(#<numara>)"`.
 
+- **YouTube Music Abonelikler sekmesi:** dal `feat/music-subscriptions-feed` (upstream `dev` `7eb9d3a6e`), RLX test dalı
+  `test/music-subscriptions-feed`. İlk Amoled RLX derlemesi başlatıldı, kullanıcının cihaz testi bekleniyor
+  (arşiv: 2026-12-25). PR'dan önce `Logger.printDebug` satırlarını gözden geçir.
 - **Watch page ambient colors:** upstream PR 6834 açık, bakımcı incelemesi bekleniyor. Dal
   `feat/watch-page-ambient-colors`. Kullanıcı b267'yi onayladı.
 - **Ana akışta gri kart gövdeleri:** şüpheli upstream `8c62f4886` (RenderNext); dev.13 + yalnız bu commit ile
