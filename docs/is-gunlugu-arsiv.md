@@ -22,6 +22,14 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
   sınanabilir.
 - **Test:** yt-music-morphe run 51766769849 (b85, publish kapalı). RLX dalını Amoled derlemek için iş akışını değiştirmek
   gerekmiyor: `morphe=RAMiK4/rlx-patches@<dal>`.
+- **Cihaz testi (b85):** sekme çalışıyor, sıralama ve tarihler doğru. İki sorun: yalnızca videolar vardı, menü yalnızca basılı
+  tutunca açılıyordu. Neden: çok abonelikte (300 denendi) albüm tarihleri bütün videolardan sonra istendiği için 12 sn'lik
+  bekleme bitince listede hiç albüm olmuyordu, yarım kalan yükleme de kaydedilmiyordu.
+- **Düzeltme:** sanatçı başına sayfa + video + en yeni albüm/single birlikte; eski albümler yalnızca akışın gittiği tarihe kadar;
+  aşamalarda kayıt; açılışta arka planda hazırlık (en çok saatte bir); 24 iş parçacığı, 300 kayıt. Satıra `menuStyle` (alan 13) = 2
+  üç nokta düğmesi. Eksik sanatçı yanıtı kesin tanınıyor: "Top songs" ve benzer sanatçılar rafı da yoksa eksiktir (8 denemeye
+  kadar yalnız bunlar yeniden istenir). 300 kanalla: 3. sn'de 17, 15. sn'de 83 albüm/single, ikinci açılış 1 sn.
+- **Test:** run 51785840895 (b87).
 
 ## 2026-12-22 tarihinde taşınan kayıtlar
 
