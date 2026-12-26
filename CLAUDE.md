@@ -121,6 +121,20 @@ Geçmiş işlerden çıkan, yeni işlerde de geçerli bilgiler.
   - Tek satırlık sarmalayıcı metot/aşırı yükleme yok (`isDarkTheme()` → `Utils.isDarkModeEnabled()`); tekrarlanan
     konum hesabı ortak yardımcıya. Gecikmeli işler token'la (`postAtTime(r, token, t)` + `removeCallbacksAndMessages`)
     iptal edilir, lambda içinde durum kontrolüyle değil. Yakalanan hatalar sessizce yutulmaz, loglanır.
+- **Bakımcının PR 7097 ve 7098'de düzelttikleri (2026-12-25), PR'dan önce bakılacaklar:**
+  - **En eski desteklenen sürüm:** iki PR'da da yama eski sürümlerde uygulanmıyordu, yalnız en yeni APK denenmişti. PR'dan önce
+    en eski ve en yeni sürümün APK'sıyla `validateRlxApk` çalıştırılır. APK yoksa kullanıcıdan istenir, PR beklenir.
+  - **Dayanıklı fingerprint:** derleyicinin sırasına bağlı filtre (`IF_EQZ` hemen ardından, dar `MatchAfterWithin`) yerine yapı
+    (üst sınıf, çağrılan metot, `RETURN_VOID`). Kanca mümkünse metodun başına konur, gereken durum uzantıda tutulur.
+  - **Aynı işi yapan yama aranır:** başka yamanın fingerprint'i veya kancası kullanılıyorsa kopyalanmaz, ortak yamaya
+    (`misc/...`) ve ortak arayüze taşınır (7098: Android Auto ile `browseClientPatch`).
+  - **Her kanca `try/catch` + `printException("<metot> failure")`**, arka plan işi ve `CompletableFuture` zinciri de. Yakalanıp
+    0/null dönen hata da loglanır.
+  - **Ayar kapalıyken hiçbir şey değişmez:** her giriş noktası, alan ataması dahil. Etkisiz kılan diğer ayarlar da (gizli gezinme
+    çubuğu gibi) aynı sabitte.
+  - **Kancanın parametresi varsayılmaz:** hangi değerlerle, hangi tiple ve null ile çağrıldığı tüm çağıranlardan kontrol edilir
+    (7097: sekme kimliği yerine liste kimliği gelebiliyor; 7098: liste olmadan da çağrılıyor, cast yerine `instanceof`).
+  - Betikle yapılan temizlikten sonra farkın tamamı okunur (7098'de `loaded = true;    }` aynı satırda kaldı).
 - **Yerel Java kontrolü (push'tan önce):** Gradle çalışmıyor ama `javac` 21 var. Maven Central'dan
   `org/robolectric/android-all/14-robolectric-10818077/android-all-14-robolectric-10818077.jar` (Android sınıfları) indirilip
   `androidx.annotation` için boş stub'larla: `javac -XDshould-stop.ifError=FLOW -XDshould-stop.ifNoError=FLOW -proc:none
@@ -147,9 +161,9 @@ commit edilir. Listeye güvenmeden önce PR'ın durumu upstream'den kontrol edil
 `git log refs/remotes/upstream/dev --oneline --grep="(#<numara>)"`.
 
 - **YouTube Music geri tuşu Ana sayfayı açar:** upstream PR 7097 açık, bakımcı incelemesi bekleniyor. Dal
-  `feat/music-back-opens-home`, ayar varsayılan kapalı. Kullanıcı yalın Morphe ile onayladı.
+  `feat/music-back-opens-home`, ayar varsayılan kapalı. Bakımcı commit gönderdi, yerel commit'ten önce çekilir. Kullanıcı yalın Morphe ile onayladı.
 - **YouTube Music Abonelikler sekmesi:** upstream PR 7098 açık, bakımcı incelemesi bekleniyor. Dal
-  `feat/music-subscriptions-tab`, ayar varsayılan açık. Kullanıcı yalın Morphe ile onayladı. Yalnız 9.51.51 denendi. Biri
+  `feat/music-subscriptions-tab`, ayar varsayılan açık. Kullanıcı yalın Morphe ile onayladı. Bakımcı commit gönderdi, yerel commit'ten önce çekilir. Biri
   birleşince öbürü güncel `dev`'e göre kontrol edilir (aynı dosyalara dokunuyorlar).
 - **Watch page ambient colors:** upstream PR 6834 açık, bakımcı incelemesi bekleniyor. Dal
   `feat/watch-page-ambient-colors`. Kullanıcı b267'yi onayladı.
