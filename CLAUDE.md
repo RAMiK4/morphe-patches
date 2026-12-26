@@ -122,8 +122,8 @@ Geçmiş işlerden çıkan, yeni işlerde de geçerli bilgiler.
     konum hesabı ortak yardımcıya. Gecikmeli işler token'la (`postAtTime(r, token, t)` + `removeCallbacksAndMessages`)
     iptal edilir, lambda içinde durum kontrolüyle değil. Yakalanan hatalar sessizce yutulmaz, loglanır.
 - **Bakımcının PR 7097 ve 7098'de düzelttikleri (2026-12-25), PR'dan önce bakılacaklar:**
-  - **En eski desteklenen sürüm:** iki PR'da da yama eski sürümlerde uygulanmıyordu, yalnız en yeni APK denenmişti. PR'dan önce
-    en eski ve en yeni sürümün APK'sıyla `validateRlxApk` çalıştırılır. APK yoksa kullanıcıdan istenir, PR beklenir.
+  - **Eski sürümler denenmez** (kullanıcının kararı, 2026-12-26): eski APK istenmez, PR bunun için beklemez. Yalnız en yeni
+    desteklenen sürümle denenir, PR açıklamasında hangi sürümle denendiği yazar.
   - **Dayanıklı fingerprint:** derleyicinin sırasına bağlı filtre (`IF_EQZ` hemen ardından, dar `MatchAfterWithin`) yerine yapı
     (üst sınıf, çağrılan metot, `RETURN_VOID`). Kanca mümkünse metodun başına konur, gereken durum uzantıda tutulur.
   - **Aynı işi yapan yama aranır:** başka yamanın fingerprint'i veya kancası kullanılıyorsa kopyalanmaz, ortak yamaya
