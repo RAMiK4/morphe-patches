@@ -24,6 +24,18 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 - **Bulut oturumunda yerel derleme:** Android SDK (`platforms;android-37.0`) ve `openjdk-17-jdk-headless` kurulunca çalışıyor;
   Maven Central 429 verirse init betiğiyle `maven-central.storage-download.googleapis.com/maven2` aynası.
 
+### 2026-12-28 eki 2: Glass top bar, ikinci cihaz testi (b292) ve düzeltmeler (b293)
+
+- **Test:** çalışıyor. Kaydırırken camın arkasında hafif titreme; solma fazla aşağıda başlıyor; opaklık varsayılanı 30 olsun.
+  Üst çubuk kayınca durum çubuğunun cam şerit kalması uygulamanın kendi davranışı, kalıyor.
+- **Titreme (neden kesin değil):** uygulamanın bulanıklığı (`axjj`, 45921666 ile ayrı iş parçacığında `axjl`) artık çizilmiyor.
+  `GlassTopBarDrawable` akışı kendi `RenderNode`'una `GlassBackdrop.drawLive` ile, akışla aynı karede ve video yüzeyleri olmadan
+  kaydediyor; kaydırmada ve kaynak değişince yeniden çiziliyor. Kaynak görünüm `qhr` yapıcısının ikinci `View` parametresi.
+- **Solma:** 36dp yüksek, 16dp'si çubuğun altında; yani çubuğun bitiminden 20dp yukarıda başlıyor.
+- **RLX Yandex VoT:** varsayılan seçimden çıkarıldı (`default = false`), RLX varsayılanları silindi, Morphe'nin
+  *Voice over translation* ekranı olduğu gibi kalıyor. Eski `morphe_yandex_vot_*` ayarları Morphe'ninkine taşınmıyor.
+- **Doğrulama:** `validateRlxApk` 21.51.370 ile temiz. Görünüm ve titreme yalnızca cihazda sınanabilir.
+
 ### 2026-12-28 eki: Glass top bar, ilk cihaz testi (b291) ve düzeltmeler (b292)
 
 - **Test:** çökme yok, Müzik vb. konu çiplerinde de çalışıyor. İstekler: opaklık 75 fazla, 0 iyi; ad öbür Glass ayarları gibi;

@@ -160,9 +160,11 @@ arşive sonucu eklenir, sonraki işlerde de geçerli ders **Kalıcı notlar**'a 
 commit edilir. Listeye güvenmeden önce PR'ın durumu upstream'den kontrol edilir:
 `git log refs/remotes/upstream/dev --oneline --grep="(#<numara>)"`.
 
-- **Glass top bar (upstream issue 6922):** ikinci cihaz testi bekleniyor. Dal `feat/frosted-top-bar`, RLX test dalı
-  `test/frosted-top-bar` (güncel Morphe dev birleştirildi), yt-morphe run 52174729139 (b292, publish kapalı). Ayar varsayılan
-  açık, yalnızca Ana sayfa.
+- **Glass top bar (upstream issue 6922):** üçüncü cihaz testi bekleniyor (titreme düzeldi mi, neden kesin değil). Dal
+  `feat/frosted-top-bar`, RLX test dalı `test/frosted-top-bar` (güncel Morphe dev birleştirildi), yt-morphe run 52179769512
+  (b293, publish kapalı). Ayar varsayılan açık, yalnızca Ana sayfa.
+- **RLX Yandex VoT yaması kapalı:** RLX dalı `feat/use-morphe-yandex-voice-over`, b293 içinde test ediliyor. RLX `main`'e
+  yalnızca Morphe'nin Yandex sesleri de gelince (eşitlemeyle birlikte) alınır.
 - **YouTube Music geri tuşu Ana sayfayı açar:** upstream PR 7097 açık, bakımcı incelemesi bekleniyor. Dal
   `feat/music-back-opens-home`, ayar varsayılan kapalı. Bakımcı commit gönderdi, yerel commit'ten önce çekilir. Kullanıcı yalın Morphe ile onayladı.
 - **YouTube Music Abonelikler sekmesi:** upstream PR 7098 açık, bakımcı incelemesi bekleniyor. Dal
