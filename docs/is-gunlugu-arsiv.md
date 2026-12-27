@@ -24,6 +24,13 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 - **Bulut oturumunda yerel derleme:** Android SDK (`platforms;android-37.0`) ve `openjdk-17-jdk-headless` kurulunca çalışıyor;
   Maven Central 429 verirse init betiğiyle `maven-central.storage-download.googleapis.com/maven2` aynası.
 
+### 2026-12-28 eki 3: Glass top bar, üçüncü cihaz testi (b293), son değişiklikler (b294, yalın Morphe b295)
+
+- **Test:** titreme düzeldi, genel görünüm ve durum çubuğu şeridi iyi. Günlükte bu özellikten hata yok.
+- **Solma:** çubuğun 20dp altına iner (önce 16dp), yükseklik 40dp, başlangıç yine çubuğun bitiminden 20dp yukarıda. Varsayılan açık.
+- **RLX:** `vot_yandex_voice` varsayılanı `regular`. Morphe'de oturum bayrağı (`VOT_SESSION_ENABLED`) videolar arasında kalıcı;
+  RLX `VoiceOverTranslationPatch.newVideoLoaded` içinde kapatıyor (`RLX` işaretli tek satır).
+
 ### 2026-12-28 eki 2: Glass top bar, ikinci cihaz testi (b292) ve düzeltmeler (b293)
 
 - **Test:** çalışıyor. Kaydırırken camın arkasında hafif titreme; solma fazla aşağıda başlıyor; opaklık varsayılanı 30 olsun.
