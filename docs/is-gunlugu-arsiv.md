@@ -5,6 +5,25 @@ hiçbir dala eklenmez. `CLAUDE.md`'deki iş günlüğünden taşınan eski kayı
 geçmişi, run numaraları, kod notları) saklanır; yeni işlerin ayrıntısı da buraya yazılır. Oturumlar bu dosyayı otomatik okumaz; eski bir işe dönülürken
 ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 
+### 2026-12-27: YouTube buzlu cam üst çubuk, "Frosted top bar" (cihaz testi bekleniyor)
+
+- **İstek:** upstream issue 6922, YouTube üst çubuğunda buzlu cam bulanıklığı. Upstream'de ve RLX'te yoktu.
+- **Dal `feat/frosted-top-bar`** (tek commit, `f62a113bc` üzerine). Yeni yama `layout/topbar/FrostedTopBarPatch.kt`, 21.49+.
+  Ayarlar Görünüm'de: `morphe_frosted_top_bar` (kapalı), `_opacity` (75, uygulamanın kendi değeri), `_fade` (kapalı). Android 12+.
+- **Temel:** bulanıklık Google'ın kendi kodu, 21.51.370'te hazır, yalnızca Ana sayfa (`FEwhat_to_watch`) için yazılmış ve
+  sunucu flag'leriyle kapalı. 45849976 içerik çubuğun altından geçer, 45850330 buzlu arka plan (kanal sayfasında saydam çubuk),
+  45826171 üst başlığa kalıcı tema arka planı vermez, 45851776 alta doğru solma, 45848109 ve 45851852 bulanıklık yerine düz renk.
+- **21.51.370 adları:** `qji` üst çubuk denetleyicisi (`al` sayfa değişimi, `aL` arka planı kurar, `aC` kaldırır), `qhr` arka plan
+  (tint alfa 191), `axjj` çizim (yarıçap 64), `neq.cZ/da` Ana sayfa sorgusu, `flc.d` pencere bulanıklığı desteği.
+- **Tema yaması** 45850330 ve 45826171'i kapatıyordu: buzlu çubuk gösterilirken açık bırakılıyor
+  (`FrostedTopBarPatch.isTopBarFrosted()`), öbür sayfalar eskisi gibi.
+- **Solma:** alt kenar 0 değil 0.01; 0'da uygulama çubuğu kaymış sayıp bulanıklığı çizmiyor. Android 12/13'te kaynak
+  `GlassBackdrop.drawWithoutSurfaceViews` ile çizilir (oynayan video yüzeyi çökertebiliyor).
+- **Doğrulama:** RLX `validateRlxApk` 21.51.370 ile temiz (varsayılan yamalar). 21.49 ve 21.50 denenmedi. Görünüm yalnızca cihazda
+  sınanabilir.
+- **Bulut oturumunda yerel derleme:** Android SDK (`platforms;android-37.0`) ve `openjdk-17-jdk-headless` kurulunca çalışıyor;
+  Maven Central 429 verirse init betiğiyle `maven-central.storage-download.googleapis.com/maven2` aynası.
+
 ### 2026-12-25: YouTube Music Abonelikler sekmesi (cihaz testi bekleniyor)
 
 - **İstek:** YouTube'daki gibi Abonelikler sekmesi: abone olunan sanatçı ve kanalların paylaştıkları tek yerde, doğru
