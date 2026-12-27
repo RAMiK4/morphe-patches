@@ -24,6 +24,19 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 - **Bulut oturumunda yerel derleme:** Android SDK (`platforms;android-37.0`) ve `openjdk-17-jdk-headless` kurulunca çalışıyor;
   Maven Central 429 verirse init betiğiyle `maven-central.storage-download.googleapis.com/maven2` aynası.
 
+### 2026-12-28 eki: Glass top bar, ilk cihaz testi (b291) ve düzeltmeler (b292)
+
+- **Test:** çökme yok, Müzik vb. konu çiplerinde de çalışıyor. İstekler: opaklık 75 fazla, 0 iyi; ad öbür Glass ayarları gibi;
+  varsayılan açık; "Fade out" camı yok ediyor.
+- **Ad ve ayarlar:** yama `Glass top bar` (`GlassTopBarPatch`), `morphe_top_bar_glass` (açık), `_opacity` (0), `_fade` (kapalı).
+- **Solma:** uygulamanın maskesi (45851776) çubuğun tamamına yayılıyordu. Artık arka plan görünümü çubuğun 32dp altına uzatılıyor
+  (`qhr.u()` içindeki `Math.max(getBottom)`) ve yalnızca bu bölüm soluyor. 45851776 ve 45890676 kapatılıyor.
+- **Interface ambient colors:** `PageAmbientColors` parıltıyı bulanıklığın üstüne çiziyordu, cam kayboluyordu. `GlassTopBarDrawable`
+  sırası: sayfa rengi, parıltı, bulanıklık ve renk, opaklık kadar parıltı.
+- **RLX'e Morphe dev birleştirmesi (yalnızca test dalı):** `MicroGStreamSpoofingPatch` RLX hâliyle (Morphe API'si ve beyanı yok);
+  Local Queue düğmelerinde Morphe'nin yeni davranışı alındı, RLX `UnusedLocalQueue` artık gereksiz, asıl eşitlemede silinebilir.
+- **Doğrulama:** `validateRlxApk` 21.51.370 ile temiz. Görünüm yalnızca cihazda sınanabilir.
+
 ### 2026-12-25: YouTube Music Abonelikler sekmesi (cihaz testi bekleniyor)
 
 - **İstek:** YouTube'daki gibi Abonelikler sekmesi: abone olunan sanatçı ve kanalların paylaştıkları tek yerde, doğru
