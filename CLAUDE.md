@@ -160,10 +160,8 @@ arşive sonucu eklenir, sonraki işlerde de geçerli ders **Kalıcı notlar**'a 
 commit edilir. Listeye güvenmeden önce PR'ın durumu upstream'den kontrol edilir:
 `git log refs/remotes/upstream/dev --oneline --grep="(#<numara>)"`.
 
-- **Shorts duration (upstream issue 7046):** kullanıcı b301'i onayladı, ayar varsayılan açık (kullanıcının kararı), kod sadeleştirildi ve
-  güncel `dev` üzerine taşındı, PR metni verildi (PR'ı kullanıcı açar). Dal `feat/shorts-duration-badge`. Sadeleştirilmiş kodun testi:
-  RLX b302 (run 52312051655), yalın Morphe b303 (run 52312073023), cihaz sonucu bekleniyor.
-- **RLX `OnePerQualityTest`:** düzeltme RLX dalı `fix/one-per-quality-test`, PR metni verildi.
+- **Shorts duration (upstream issue 7046):** upstream PR 7249 açık, bakımcı incelemesi bekleniyor. Dal `feat/shorts-duration-badge`,
+  ayar varsayılan açık (kullanıcının kararı). Kullanıcı b301'i onayladı. RLX test dalı `test/shorts-duration`, birleşince silinebilir.
 - **Glass top bar (upstream issue 6922):** kullanıcı b298'i onayladı, kod sadeleştirildi ve güncel `dev` üzerine taşındı, PR metni
   verildi (PR'ı kullanıcı açar). Dal `feat/frosted-top-bar`. Sadeleştirilmiş kodun testi: RLX b299 (run 52283486728), yalın Morphe
   b300 (run 52283501362). 21.49 ve 21.50 denenmedi.

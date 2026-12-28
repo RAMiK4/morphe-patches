@@ -22,6 +22,9 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 - **Cihaz sonucu (b301):** ana sayfa, Abonelikler ve kanalın Shorts sekmesinde süre çıkıyor, 2 ve 3 sütunda rozetler çakışmıyor.
 - **Sadeleştirme:** varsayılan açık, gereksiz alan/kontrol çıkarıldı, gecikmeli işlere `try/catch`, `dev` `bcde0d870` üzerine taşındı.
   RLX b302 (run 52312051655), yalın Morphe b303 (run 52312073023).
+- **Sonuç:** upstream PR 7249 açıldı. `OnePerQualityTest` düzeltmesi RLX PR 93 ile birleşti. RLX CI'ına birim testi eklenmedi: Morphe'nin
+  CI'ı aynı testleri çalıştırıyor, RLX'e özel yalnızca iki test var. Instagram ve X testleri RLX'te çalışmaz (Piko deposunun dosya
+  düzenini arıyorlar), hata sayılmaz.
 
 ### 2026-12-27: YouTube buzlu cam üst çubuk, "Frosted top bar" (cihaz testi bekleniyor)
 
