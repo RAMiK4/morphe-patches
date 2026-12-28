@@ -160,12 +160,11 @@ arşive sonucu eklenir, sonraki işlerde de geçerli ders **Kalıcı notlar**'a 
 commit edilir. Listeye güvenmeden önce PR'ın durumu upstream'den kontrol edilir:
 `git log refs/remotes/upstream/dev --oneline --grep="(#<numara>)"`.
 
-- **Glass top bar (upstream issue 6922):** kullanıcı RLX (b296) ve yalın Morphe (b297) ile denedi, yalnızca solma ayarlandı.
-  Son test RLX b298 (yt-morphe run 52267449111, publish kapalı). Onaydan sonra PR metni verilir. Dal `feat/frosted-top-bar`.
-  Ayar ve solma varsayılan açık, yalnızca Ana sayfa.
-- **RLX VoT düzeltmeleri:** RLX dalı `fix/voice-over-per-video`, b298 içinde test ediliyor: Morphe VoT sonraki videoda
-  kendiliğinden başlamaz, varsayılan ses William; RLX Yandex'te Live ses giriş isterse Standart ses çalar. Onaydan sonra
-  RLX `main` için PR metni verilir. Eski `feat/use-morphe-yandex-voice-over` dalı kullanılmıyor, silinebilir.
+- **Glass top bar (upstream issue 6922):** kullanıcı b298'i onayladı, kod sadeleştirildi ve güncel `dev` üzerine taşındı, PR metni
+  verildi (PR'ı kullanıcı açar). Dal `feat/frosted-top-bar`. Sadeleştirilmiş kodun testi: RLX b299 (run 52283486728), yalın Morphe
+  b300 (run 52283501362). 21.49 ve 21.50 denenmedi.
+- **RLX VoT düzeltmeleri:** onaylandı, PR metni verildi. RLX dalı `fix/voice-over-per-video`. Birleşince `test/frosted-top-bar`
+  dalı silinebilir. Eski `feat/use-morphe-yandex-voice-over` dalı kullanılmıyor, silinebilir.
 - **YouTube Music geri tuşu Ana sayfayı açar:** upstream PR 7097 açık, bakımcı incelemesi bekleniyor. Dal
   `feat/music-back-opens-home`, ayar varsayılan kapalı. Bakımcı commit gönderdi, yerel commit'ten önce çekilir. Kullanıcı yalın Morphe ile onayladı.
 - **YouTube Music Abonelikler sekmesi:** upstream PR 7098 açık, bakımcı incelemesi bekleniyor. Dal

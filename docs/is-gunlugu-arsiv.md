@@ -24,6 +24,12 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 - **Bulut oturumunda yerel derleme:** Android SDK (`platforms;android-37.0`) ve `openjdk-17-jdk-headless` kurulunca çalışıyor;
   Maven Central 429 verirse init betiğiyle `maven-central.storage-download.googleapis.com/maven2` aynası.
 
+### 2026-12-28 eki 6: Glass top bar, PR için temizlik (b299, b300)
+
+- Kullanıcı b298'i onayladı. `GlassTopBarPatch`: ayrı `PageGlow` arayüzü ve ikinci `WeakHashMap` kaldırıldı, kaynak görünüm
+  artık çizimin (`GlassTopBarDrawable`) kendisinde tutuluyor. Davranış aynı kalmalı. Dal yeni `dev` üzerine taşındı.
+- RLX: `YandexVotApiClient` içindeki kullanılmayan `requestTranslation` ve gereksiz bir sıfırlama kaldırıldı.
+
 ### 2026-12-28 eki 5: Glass top bar, solmanın biçimi ve Yandex Live sesi (b298)
 
 - **Solma:** 40dp'lik simetrik eğri alt ucunda ince bir duman bırakıyordu. Artık 28dp: çubuğun bitiminden 12dp yukarıda başlar,
