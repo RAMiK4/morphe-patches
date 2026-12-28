@@ -24,6 +24,14 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 - **Bulut oturumunda yerel derleme:** Android SDK (`platforms;android-37.0`) ve `openjdk-17-jdk-headless` kurulunca çalışıyor;
   Maven Central 429 verirse init betiğiyle `maven-central.storage-download.googleapis.com/maven2` aynası.
 
+### 2026-12-28 eki 5: Glass top bar, solmanın biçimi ve Yandex Live sesi (b298)
+
+- **Solma:** 40dp'lik simetrik eğri alt ucunda ince bir duman bırakıyordu. Artık 28dp: çubuğun bitiminden 12dp yukarıda başlar,
+  16dp altında biter, başta yavaş sonda hızlı düşer (7 renk durağı). Orta noktası öncekinden yaklaşık 3dp yukarıda.
+- **RLX Yandex:** Live ses için sunucu oturum isterse ve hesap yoksa artık durmuyor, o video Standart sesle çalıyor
+  (`retryWithStandardVoice`); ayar Live kalıyor. Giriş uyarısı yalnızca kullanıcı o videoda Live seçerse ya da Standart da
+  olmazsa. Beklerken ses değiştirmek artık isteği yeniden başlatıyor.
+
 ### 2026-12-28 eki 4: Glass top bar, solmanın yeri (b296, yalın Morphe b297) ve Yandex kararı
 
 - **Solma:** b294'te yalnızca bitiş 4dp inmişti, konu hapları yarı solmuş camın üstünde kalıyordu. Artık bütün solma 8dp aşağıda:
