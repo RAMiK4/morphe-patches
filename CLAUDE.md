@@ -160,6 +160,9 @@ arşive sonucu eklenir, sonraki işlerde de geçerli ders **Kalıcı notlar**'a 
 commit edilir. Listeye güvenmeden önce PR'ın durumu upstream'den kontrol edilir:
 `git log refs/remotes/upstream/dev --oneline --grep="(#<numara>)"`.
 
+- **Shorts arka planda oynatma (upstream issue 6134):** ekran kapanınca Shorts sesi sürer. Dal
+  `feat/shorts-background-playback`, RLX test dalı `test/shorts-background-playback`. Cihaz testi bekleniyor: b304
+  (run 52376086465). Yalnız 21.51+. Onaydan sonra yalın Morphe derlemesi ve PR metni.
 - **Shorts duration (upstream issue 7046):** upstream PR 7249 açık, bakımcı incelemesi bekleniyor. Dal `feat/shorts-duration-badge`,
   ayar varsayılan açık (kullanıcının kararı). Kullanıcı b301'i onayladı. RLX test dalı `test/shorts-duration`, birleşince silinebilir.
 - **Glass top bar (upstream issue 6922):** kullanıcı b298'i onayladı, kod sadeleştirildi ve güncel `dev` üzerine taşındı, PR metni

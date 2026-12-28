@@ -5,6 +5,26 @@ hiçbir dala eklenmez. `CLAUDE.md`'deki iş günlüğünden taşınan eski kayı
 geçmişi, run numaraları, kod notları) saklanır; yeni işlerin ayrıntısı da buraya yazılır. Oturumlar bu dosyayı otomatik okumaz; eski bir işe dönülürken
 ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 
+### 2026-12-28: Shorts ekran kapalıyken de oynar (cihaz testi bekleniyor)
+
+- **İstek:** upstream issue 6134. Normal video ekran kapanınca sürüyor, Shorts yalnız PiP'te oynuyor, ekran kapanınca duruyordu.
+- **Neden (21.51.370):** Shorts parçası `avoo.qZ` (onStop) `ausl.aT(false, 19)` ile koşulsuz duraklatıyor, normal oynatıcının
+  (`okb.c`) yaptığı arka plana geçiş çağrısını (`ausl.aY` → `atge.o`) hiç yapmıyor. Morphe'nin `isBackgroundPlaybackAllowed`
+  kancası da Shorts açıkken `false` dönüyordu, geçiş zaten reddedilirdi.
+- **Çözüm (`BackgroundPlaybackPatch`):** ana etkinliğin `onStop` başında, parçalardan önce, uygulama gerçekten arka plandaysa
+  (`shortsInBackground`) izin verilir; `qZ` başında `aY` çağrılır, duraklatma atlanır. Normal oynatıcının parçası aynı `ausl`'ı
+  kullanıyor ve önce durabiliyor, bu yüzden karar orada değil etkinlikte. Uygulamanın başka etkinliği açılınca durma eskisi gibi.
+- **Otomatik geçiş:** dinleyiciler `aj` (onPause) içinde `cO` ile siliniyordu (flag 45621798 ve PiP hariç). Artık `qZ` ya da `al`
+  (onResume) başında siliniyor. `ShortsAutoplayPatch` arka planı PiP gibi sayıyor ("Autoplay in background").
+- **Görünürken izin `false` kalır:** `true` olursa PiP'teki "önceki" düğmesi kulaklık düğmesine dönüşüyor (`kre` case 13).
+- **Android 17:** `FixMediaSessionStopPatch` etkinlik duraklarken Shorts için de servisi hazırlıyor (denenmedi).
+- **Bilinmeyen:** etkinlik dururken sonraki Short'a kaydırmanın çalışıp çalışmadığı, eski sürümler (yalnız 21.51+ kancalı).
+- **Test dalı:** RLX `main` Morphe 2.9.0-dev.2'de, kod dev.3'teki "media notification only in the background" commit'ine
+  dayanıyor. dev.4 ile tam senkron denendi, çakıştı (yerel kuyruk, `MicroGStreamSpoofingPatch`), geri alındı; yalnız o commit eklendi.
+  **Senkronda dikkat:** Morphe, MicroG jeton API'sinin beyan metnini (`API_STATEMENT`) fork'ların kullanamayacağını yazdı; kullanıcı karar verir.
+- **Yerel derleme bu oturumda çalıştı:** `apt install openjdk-17-jdk-headless`, `sdkmanager` ile platform 36/37 ve build-tools 37,
+  Maven Central 429 verirse Google aynası (`maven-central.storage-download.googleapis.com/maven2`) init betiğiyle.
+
 ### 2026-12-28: Shorts küçük resimlerinde süre, "Shorts duration" (b301 onaylandı)
 
 - **İstek:** upstream issue 7046, akışlardaki Shorts'ların süresi. Upstream'de PR yoktu, issue'da teknik bilgi yok.
