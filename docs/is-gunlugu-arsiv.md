@@ -5,6 +5,20 @@ hiçbir dala eklenmez. `CLAUDE.md`'deki iş günlüğünden taşınan eski kayı
 geçmişi, run numaraları, kod notları) saklanır; yeni işlerin ayrıntısı da buraya yazılır. Oturumlar bu dosyayı otomatik okumaz; eski bir işe dönülürken
 ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 
+### 2026-12-28: Shorts küçük resimlerinde süre, "Shorts duration" (cihaz testi bekleniyor)
+
+- **İstek:** upstream issue 7046, akışlardaki Shorts'ların süresi. Upstream'de PR yoktu, issue'da teknik bilgi yok.
+- **Dal `feat/shorts-duration-badge`** (tek commit, upstream `dev` `3b1726a78` üzerinde). Yeni yama `layout/feedviews/ShortsDurationPatch.kt`,
+  uzantı `ShortsDurationPatch.java`, ayar `morphe_feed_shorts_duration` (Akış > Küçük resimler, varsayılan kapalı, yeniden başlatma).
+- **Yer:** kartları `FeedVideoCardsPatch` buluyor. `createShortsFrame` süre alanını sıfır genişlikte veriyordu; artık rozetin genişliğini
+  (`0:00`, her Shorts için aynı) veriyor, izlenme ve beğeni rozetleri buna göre yerleşiyor. Ayar kapalıyken genişlik 0, eskisiyle aynı.
+- **Süre:** elemanda varsa oradan (`ElementVideoParser.findShortsDuration`), yoksa `VideoDetailsRequest` (video başına bir istek, kart 300 ms
+  ekranda kalınca, bellekte 1000 video). Elemanda ne sıklıkta bulunduğu bilinmiyor. Buluttan `player` isteği robot engeline
+  takıldığı için denenemedi. `music/get_queue` Shorts için süre vermiyor; geçici liste (`watch_videos`) yolu doğrulanamadı.
+- **Doğrulama:** `validateRlxApk` 21.51.370 ile temiz, birim testleri geçti. Test: RLX `test/shorts-duration`, b301 (run 52298437142).
+- `CaptionCustomFontTest` yerelde yalnızca UTF-8 olmayan ortamda kalıyor (`LC_ALL=C.UTF-8`). Yerel birim testi görevi `testDebugUnitTest`.
+  RLX `main`'de `OnePerQualityTest` derlenmiyor (`OfflineFormats.Stream`'e `audioTrack` eklendi, test güncellenmedi).
+
 ### 2026-12-27: YouTube buzlu cam üst çubuk, "Frosted top bar" (cihaz testi bekleniyor)
 
 - **İstek:** upstream issue 6922, YouTube üst çubuğunda buzlu cam bulanıklığı. Upstream'de ve RLX'te yoktu.
