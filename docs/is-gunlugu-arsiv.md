@@ -5,7 +5,7 @@ hiçbir dala eklenmez. `CLAUDE.md`'deki iş günlüğünden taşınan eski kayı
 geçmişi, run numaraları, kod notları) saklanır; yeni işlerin ayrıntısı da buraya yazılır. Oturumlar bu dosyayı otomatik okumaz; eski bir işe dönülürken
 ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 
-### 2026-12-28: Shorts küçük resimlerinde süre, "Shorts duration" (cihaz testi bekleniyor)
+### 2026-12-28: Shorts küçük resimlerinde süre, "Shorts duration" (b301 onaylandı)
 
 - **İstek:** upstream issue 7046, akışlardaki Shorts'ların süresi. Upstream'de PR yoktu, issue'da teknik bilgi yok.
 - **Dal `feat/shorts-duration-badge`** (tek commit, upstream `dev` `3b1726a78` üzerinde). Yeni yama `layout/feedviews/ShortsDurationPatch.kt`,
@@ -17,7 +17,11 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
   takıldığı için denenemedi. `music/get_queue` Shorts için süre vermiyor; geçici liste (`watch_videos`) yolu doğrulanamadı.
 - **Doğrulama:** `validateRlxApk` 21.51.370 ile temiz, birim testleri geçti. Test: RLX `test/shorts-duration`, b301 (run 52298437142).
 - `CaptionCustomFontTest` yerelde yalnızca UTF-8 olmayan ortamda kalıyor (`LC_ALL=C.UTF-8`). Yerel birim testi görevi `testDebugUnitTest`.
-  RLX `main`'de `OnePerQualityTest` derlenmiyor (`OfflineFormats.Stream`'e `audioTrack` eklendi, test güncellenmedi).
+  RLX `main`'de `OnePerQualityTest` derlenmiyordu (`955710dd` `OfflineFormats.Stream`'e `audioTrack` ekledi, test güncellenmedi; CI
+  birim testlerini çalıştırmadığı için görülmedi). Düzeltme: RLX dalı `fix/one-per-quality-test`.
+- **Cihaz sonucu (b301):** ana sayfa, Abonelikler ve kanalın Shorts sekmesinde süre çıkıyor, 2 ve 3 sütunda rozetler çakışmıyor.
+- **Sadeleştirme:** varsayılan açık, gereksiz alan/kontrol çıkarıldı, gecikmeli işlere `try/catch`, `dev` `bcde0d870` üzerine taşındı.
+  RLX b302 (run 52312051655), yalın Morphe b303 (run 52312073023).
 
 ### 2026-12-27: YouTube buzlu cam üst çubuk, "Frosted top bar" (cihaz testi bekleniyor)
 
