@@ -24,6 +24,13 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 - **Bulut oturumunda yerel derleme:** Android SDK (`platforms;android-37.0`) ve `openjdk-17-jdk-headless` kurulunca çalışıyor;
   Maven Central 429 verirse init betiğiyle `maven-central.storage-download.googleapis.com/maven2` aynası.
 
+### 2026-12-28 eki 4: Glass top bar, solmanın yeri (b296, yalın Morphe b297) ve Yandex kararı
+
+- **Solma:** b294'te yalnızca bitiş 4dp inmişti, konu hapları yarı solmuş camın üstünde kalıyordu. Artık bütün solma 8dp aşağıda:
+  çubuğun bitiminden 12dp yukarıda başlar, 28dp altında biter (yükseklik 40dp).
+- **Yandex:** Morphe'nin Yandex sesi yalnızca ru/en/kk konuştuğu için her seferinde VoT dilini değiştirmek gerekiyor. RLX'in Yandex
+  yaması bu yüzden yine varsayılan seçili, `vot_yandex_voice` için RLX varsayılanı yok. Varsayılan ses William.
+
 ### 2026-12-28 eki 3: Glass top bar, üçüncü cihaz testi (b293), son değişiklikler (b294, yalın Morphe b295)
 
 - **Test:** titreme düzeldi, genel görünüm ve durum çubuğu şeridi iyi. Günlükte bu özellikten hata yok.
