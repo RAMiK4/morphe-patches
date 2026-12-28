@@ -5,7 +5,15 @@ hiçbir dala eklenmez. `CLAUDE.md`'deki iş günlüğünden taşınan eski kayı
 geçmişi, run numaraları, kod notları) saklanır; yeni işlerin ayrıntısı da buraya yazılır. Oturumlar bu dosyayı otomatik okumaz; eski bir işe dönülürken
 ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 
-### 2026-12-28: Shorts ekran kapalıyken de oynar (cihaz testi bekleniyor)
+### 2026-12-28: Shorts ekran kapalıyken de oynar (cihazda çalışıyor)
+
+- **b304 çalışmadı, b305 çalıştı (Android 17):** Shorts'un ayrı bir oynatıcısı var (`iil` bileşeni, kendi `ausl` ve `atge` örneği;
+  aşağıdaki "aynı `ausl`" notu yanlış). `avvz.c` arka plan servisini hesap bayrağıyla kapatıyor (45840961 ya da 45879118),
+  kullanıcının hesabında `false`. `atge.o` o yüzden geçişi reddediyordu. `isShortsBackgroundServiceAllowed` bunu yalnız arka planda açıyor.
+- **Tanı yöntemi:** test dalına geçici pencere eklendi (kapı değerleri, oynatıcı durumu, duraklatanın yığını). `ao()` ve `ac()`
+  kapıları zaten açıktı, onların kancaları çıkarıldı. Tanı kodu b306'da yok.
+- **PiP'te ekran açılınca** etkinlik yalnız `onStart` alır, `onResume` almaz: arka plan durumu artık `onStart`'ta da sıfırlanıyor.
+- "Autoplay in background" kapalıyken aynı Short tekrarlanıyor (beklenen). Açıkken sonraki Short'a geçiş denenmedi.
 
 - **İstek:** upstream issue 6134. Normal video ekran kapanınca sürüyor, Shorts yalnız PiP'te oynuyor, ekran kapanınca duruyordu.
 - **Neden (21.51.370):** Shorts parçası `avoo.qZ` (onStop) `ausl.aT(false, 19)` ile koşulsuz duraklatıyor, normal oynatıcının
