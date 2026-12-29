@@ -160,22 +160,12 @@ arşive sonucu eklenir, sonraki işlerde de geçerli ders **Kalıcı notlar**'a 
 commit edilir. Listeye güvenmeden önce PR'ın durumu upstream'den kontrol edilir:
 `git log refs/remotes/upstream/dev --oneline --grep="(#<numara>)"`.
 
-- **Shorts arka planda oynatma (upstream issue 6134):** ekran kapanınca Shorts sesi sürer. Dal
-  `feat/shorts-background-playback`, RLX test dalı `test/shorts-background-playback`. Kullanıcı b305'te tam ekran ve PiP'ten
-  ekran kapatmayı doğruladı. Tanısız temiz sürüm b306 (run 52400946318) son testte. Yalnız 21.51+. Onaydan sonra yalın
-  Morphe derlemesi ve PR metni.
-- **Shorts duration (upstream issue 7046):** upstream PR 7249 açık, bakımcı incelemesi bekleniyor. Dal `feat/shorts-duration-badge`,
-  ayar varsayılan açık (kullanıcının kararı). Kullanıcı b301'i onayladı. RLX test dalı `test/shorts-duration`, birleşince silinebilir.
-- **Glass top bar (upstream issue 6922):** kullanıcı b298'i onayladı, kod sadeleştirildi ve güncel `dev` üzerine taşındı, PR metni
-  verildi (PR'ı kullanıcı açar). Dal `feat/frosted-top-bar`. Sadeleştirilmiş kodun testi: RLX b299 (run 52283486728), yalın Morphe
-  b300 (run 52283501362). 21.49 ve 21.50 denenmedi.
+- **Shorts arka planda oynatma (upstream issue 6134):** ekran kapanınca Shorts sürer, kilit ekranında ve bildirimde kontroller
+  çıkar. Dal `feat/shorts-background-playback` (tek commit, upstream `dev` `6c3deb08a` üzerinde), RLX test dalı
+  `test/shorts-background-playback`. Kullanıcı b311'i onayladı. Sadeleştirilmiş kodun yalın Morphe derlemesi b312
+  (run 52495557111) son testte, sonra PR'ı kullanıcı açar. Yalnız 21.51+.
 - **RLX VoT düzeltmeleri:** onaylandı, PR metni verildi. RLX dalı `fix/voice-over-per-video`. Birleşince `test/frosted-top-bar`
   dalı silinebilir. Eski `feat/use-morphe-yandex-voice-over` dalı kullanılmıyor, silinebilir.
-- **YouTube Music geri tuşu Ana sayfayı açar:** upstream PR 7097 açık, bakımcı incelemesi bekleniyor. Dal
-  `feat/music-back-opens-home`, ayar varsayılan kapalı. Bakımcı commit gönderdi, yerel commit'ten önce çekilir. Kullanıcı yalın Morphe ile onayladı.
-- **YouTube Music Abonelikler sekmesi:** upstream PR 7098 açık, bakımcı incelemesi bekleniyor. Dal
-  `feat/music-subscriptions-tab`, ayar varsayılan açık. Kullanıcı yalın Morphe ile onayladı. Bakımcı commit gönderdi, yerel commit'ten önce çekilir. Biri
-  birleşince öbürü güncel `dev`'e göre kontrol edilir (aynı dosyalara dokunuyorlar).
 - **Watch page ambient colors:** upstream PR 6834 açık, bakımcı incelemesi bekleniyor. Dal
   `feat/watch-page-ambient-colors`. Kullanıcı b267'yi onayladı.
 - **Ana akışta gri kart gövdeleri:** şüpheli upstream `8c62f4886` (RenderNext); dev.13 + yalnız bu commit ile

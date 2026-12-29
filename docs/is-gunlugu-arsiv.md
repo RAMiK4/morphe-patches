@@ -5,7 +5,18 @@ hiçbir dala eklenmez. `CLAUDE.md`'deki iş günlüğünden taşınan eski kayı
 geçmişi, run numaraları, kod notları) saklanır; yeni işlerin ayrıntısı da buraya yazılır. Oturumlar bu dosyayı otomatik okumaz; eski bir işe dönülürken
 ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 
-### 2026-12-28: Shorts ekran kapalıyken de oynar (cihazda çalışıyor)
+### 2026-12-28: Shorts ekran kapalıyken de oynar (b311 onaylandı)
+
+- **Kilit ekranı ve bildirim kontrolleri (b307-b311):** ses oturumu Shorts'ta zaten vardı ama bilgisi boştu, sistem boş oturumu
+  göstermiyor. Oturum bilgisini güncelleyen nesne (`avbd`) Shorts için hiç yaratılmıyordu; `onResume`'da yaratılıyor. Yaratılırken
+  45673165 açık olmalı: kapalıyken uygulamanın olay yolunu dinliyor, orada yalnız normal oynatıcının olayları var (b309'da `state=0`
+  kaldı). 45728291 kontrolleri Shorts'ta çalıştırıyor. Başlık ve kanal adını arka plana geçerken uzantı yazıyor.
+- **Resim ve süre yok:** güncelleyici bunları yalnız LOADED aşamasında yazıyor, `avci` ise akışı bu aşamadan sonra Shorts'a geçiriyor.
+  Resim yolu çıkarıldı; `avba.c` kancası yalnız Shorts resminin normal oynatıcının bilgisine yazılmasını önlüyor.
+- **"Sonraki" bir şey yapmıyor, "önceki" başa sarıyor:** YouTube Shorts için sonraki/önceki bildirmiyor (`actions=6`); vivo kilit
+  ekranı düğmeleri yine de çiziyor. Böyle bırakıldı.
+- **Son hâl:** tanı kodu (`ShortsBackgroundTrace`) çıkarıldı, `validateRlxApk` 21.51.370 ile temiz, altı commit tek commit'te
+  toplandı ve `dev` `6c3deb08a` üzerine taşındı. Yalın Morphe b312 (run 52495557111).
 
 - **b304 çalışmadı, b305 çalıştı (Android 17):** Shorts'un ayrı bir oynatıcısı var (`iil` bileşeni, kendi `ausl` ve `atge` örneği;
   aşağıdaki "aynı `ausl`" notu yanlış). `avvz.c` arka plan servisini hesap bayrağıyla kapatıyor (45840961 ya da 45879118),
@@ -50,11 +61,11 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 - **Cihaz sonucu (b301):** ana sayfa, Abonelikler ve kanalın Shorts sekmesinde süre çıkıyor, 2 ve 3 sütunda rozetler çakışmıyor.
 - **Sadeleştirme:** varsayılan açık, gereksiz alan/kontrol çıkarıldı, gecikmeli işlere `try/catch`, `dev` `bcde0d870` üzerine taşındı.
   RLX b302 (run 52312051655), yalın Morphe b303 (run 52312073023).
-- **Sonuç:** upstream PR 7249 açıldı. `OnePerQualityTest` düzeltmesi RLX PR 93 ile birleşti. RLX CI'ına birim testi eklenmedi: Morphe'nin
+- **Sonuç:** upstream PR 7249 birleşti (2.9.0-dev.5). `OnePerQualityTest` düzeltmesi RLX PR 93 ile birleşti. RLX CI'ına birim testi eklenmedi: Morphe'nin
   CI'ı aynı testleri çalıştırıyor, RLX'e özel yalnızca iki test var. Instagram ve X testleri RLX'te çalışmaz (Piko deposunun dosya
   düzenini arıyorlar), hata sayılmaz.
 
-### 2026-12-27: YouTube buzlu cam üst çubuk, "Frosted top bar" (cihaz testi bekleniyor)
+### 2026-12-27: YouTube buzlu cam üst çubuk, "Glass top bar" (upstream PR 7239 birleşti, 2.9.0-dev.5)
 
 - **İstek:** upstream issue 6922, YouTube üst çubuğunda buzlu cam bulanıklığı. Upstream'de ve RLX'te yoktu.
 - **Dal `feat/frosted-top-bar`** (tek commit, `f62a113bc` üzerine). Yeni yama `layout/topbar/FrostedTopBarPatch.kt`, 21.49+.
@@ -126,7 +137,7 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
   Local Queue düğmelerinde Morphe'nin yeni davranışı alındı, RLX `UnusedLocalQueue` artık gereksiz, asıl eşitlemede silinebilir.
 - **Doğrulama:** `validateRlxApk` 21.51.370 ile temiz. Görünüm yalnızca cihazda sınanabilir.
 
-### 2026-12-25: YouTube Music Abonelikler sekmesi (cihaz testi bekleniyor)
+### 2026-12-25: YouTube Music Abonelikler sekmesi (upstream PR 7098 ve geri tuşu PR 7097 birleşti, 2.9.0-dev.1)
 
 - **İstek:** YouTube'daki gibi Abonelikler sekmesi: abone olunan sanatçı ve kanalların paylaştıkları tek yerde, doğru
   biçimde yeniden eskiye, ne zaman paylaşıldığıyla. Testler RLX üzerinde, Amoled varyantla.
