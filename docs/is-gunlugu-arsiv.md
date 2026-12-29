@@ -5,7 +5,7 @@ hiçbir dala eklenmez. `CLAUDE.md`'deki iş günlüğünden taşınan eski kayı
 geçmişi, run numaraları, kod notları) saklanır; yeni işlerin ayrıntısı da buraya yazılır. Oturumlar bu dosyayı otomatik okumaz; eski bir işe dönülürken
 ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 
-### 2026-12-28: Shorts ekran kapalıyken de oynar (b311 onaylandı)
+### 2026-12-28: Shorts ekran kapalıyken de oynar (upstream PR 7283 açık)
 
 - **Kilit ekranı ve bildirim kontrolleri (b307-b311):** ses oturumu Shorts'ta zaten vardı ama bilgisi boştu, sistem boş oturumu
   göstermiyor. Oturum bilgisini güncelleyen nesne (`avbd`) Shorts için hiç yaratılmıyordu; `onResume`'da yaratılıyor. Yaratılırken
@@ -16,7 +16,7 @@ ilgili başlık buradan okunur. Kayıtlar en yeni üstte.
 - **"Sonraki" bir şey yapmıyor, "önceki" başa sarıyor:** YouTube Shorts için sonraki/önceki bildirmiyor (`actions=6`); vivo kilit
   ekranı düğmeleri yine de çiziyor. Böyle bırakıldı.
 - **Son hâl:** tanı kodu (`ShortsBackgroundTrace`) çıkarıldı, `validateRlxApk` 21.51.370 ile temiz, altı commit tek commit'te
-  toplandı ve `dev` `6c3deb08a` üzerine taşındı. Yalın Morphe b312 (run 52495557111).
+  toplandı ve `dev` `6c3deb08a` üzerine taşındı. Yalın Morphe b312 (run 52495557111) onaylandı, upstream PR 7283 açıldı.
 
 - **b304 çalışmadı, b305 çalıştı (Android 17):** Shorts'un ayrı bir oynatıcısı var (`iil` bileşeni, kendi `ausl` ve `atge` örneği;
   aşağıdaki "aynı `ausl`" notu yanlış). `avvz.c` arka plan servisini hesap bayrağıyla kapatıyor (45840961 ya da 45879118),

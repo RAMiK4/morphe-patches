@@ -160,10 +160,9 @@ arşive sonucu eklenir, sonraki işlerde de geçerli ders **Kalıcı notlar**'a 
 commit edilir. Listeye güvenmeden önce PR'ın durumu upstream'den kontrol edilir:
 `git log refs/remotes/upstream/dev --oneline --grep="(#<numara>)"`.
 
-- **Shorts arka planda oynatma (upstream issue 6134):** ekran kapanınca Shorts sürer, kilit ekranında ve bildirimde kontroller
-  çıkar. Dal `feat/shorts-background-playback` (tek commit, upstream `dev` `6c3deb08a` üzerinde), RLX test dalı
-  `test/shorts-background-playback`. Kullanıcı b311'i onayladı. Sadeleştirilmiş kodun yalın Morphe derlemesi b312
-  (run 52495557111) son testte, sonra PR'ı kullanıcı açar. Yalnız 21.51+.
+- **Shorts arka planda oynatma (upstream issue 6134):** upstream PR 7283 açık, bakımcı incelemesi bekleniyor. Dal
+  `feat/shorts-background-playback` (tek commit), yalnız 21.51+. Kullanıcı yalın Morphe b312'yi onayladı. RLX test dalı
+  `test/shorts-background-playback`, birleşince silinebilir.
 - **RLX VoT düzeltmeleri:** onaylandı, PR metni verildi. RLX dalı `fix/voice-over-per-video`. Birleşince `test/frosted-top-bar`
   dalı silinebilir. Eski `feat/use-morphe-yandex-voice-over` dalı kullanılmıyor, silinebilir.
 - **Watch page ambient colors:** upstream PR 6834 açık, bakımcı incelemesi bekleniyor. Dal
